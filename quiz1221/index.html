@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>全民國防教育測驗</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg:#e9ede4; --panel:#fbfcf8; --panel2:#f0f3ea; --ink:#1c2618; --muted:#5c6a55;
+--line:#ccd4c0; --olive:#43542c; --olive-deep:#2e3d1e; --accent:#b97d1e;
+--good:#1e7a3c; --good-bg:#e2f2e4; --bad:#b3261e; --bad-bg:#fbe7e4;
+--chip:#e3e9d7; --shadow:0 10px 28px rgba(46,61,30,.14);
+}
+@media (prefers-color-scheme: dark){
+:root{
+--bg:#141a11; --panel:#1e2619; --panel2:#232e1d; --ink:#e8edde; --muted:#a7b398;
+--line:#3a472e; --olive:#9db873; --olive-deep:#c9dd9f; --accent:#e0a83e;
+--good:#6fce8b; --good-bg:#1d3524; --bad:#ff9d94; --bad-bg:#3d201c;
+--chip:#2b3820; --shadow:0 10px 28px rgba(0,0,0,.4);
+}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+margin:0; background:var(--bg); color:var(--ink);
+font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+line-height:1.65; padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px}
+.wrap{max-width:780px;margin:0 auto;padding:20px 16px 56px}
+
+/* ---------- hero ---------- */
+.hero{
+background:linear-gradient(140deg,#33451f 0%,#43542c 55%,#55683a 100%);
+color:#f2f5e9;border-radius:18px;padding:26px 24px 22px;box-shadow:var(--shadow);
+position:relative;overflow:hidden;
+}
+.hero::after{content:"";position:absolute;right:-46px;top:-46px;width:190px;height:190px;
+border:26px solid rgba(255,255,255,.08);border-radius:50%}
+.hero h1{font-family:"Noto Serif TC",serif;font-weight:900;font-size:clamp(26px,6vw,38px);
+margin:0 0 6px;letter-spacing:.04em;position:relative;z-index:1}
+.hero p{margin:0;color:#d7e0c4;font-size:15px;position:relative;z-index:1}
+.hero>.stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;position:relative;z-index:1}
+.hero>.stats>span{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);
+border-radius:999px;padding:3px 13px;font-size:14px}
+.hero>.stats b{color:#ffd98a}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+padding:20px;margin-top:18px;box-shadow:var(--shadow)}
+.card h2{font-size:18px;margin:0 0 4px;font-weight:900}
+.card>.sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+.label{font-weight:700;font-size:14px;color:var(--muted);margin:16px 0 8px}
+.label:first-of-type{margin-top:4px}
+
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{
+border:1.5px solid var(--line);background:var(--panel2);border-radius:12px;
+padding:8px 16px;font-size:16px;font-weight:700;min-height:46px;
+}
+.seg button small{font-weight:400;color:var(--muted);font-size:13px;margin-left:4px}
+.seg button[aria-pressed="true"]{background:var(--olive);border-color:var(--olive);color:#fbfcf8}
+@media (prefers-color-scheme: dark){
+.seg button[aria-pressed="true"]{color:#16200f}
+}
+.seg button[aria-pressed="true"] small{color:inherit;opacity:.75}
+
+.primary{
+display:block;width:100%;margin-top:22px;border:0;border-radius:14px;
+background:var(--olive);color:#fbfcf8;font-size:19px;font-weight:900;
+padding:14px;letter-spacing:.08em;
+}
+@media (prefers-color-scheme: dark){.primary{color:#16200f}}
+.primary:active{transform:translateY(1px)}
+.ghost{
+border:1.5px solid var(--line);background:var(--panel2);border-radius:12px;
+padding:9px 18px;font-weight:700;font-size:15px;
+}
+.danger-ghost{color:var(--bad);border-color:var(--bad)}
+.rowbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.rowbtns>.primary{flex:1 1 200px;margin-top:0;width:auto}
+.rowbtns>.ghost{flex:1 1 140px}
+
+/* ---------- history wrong list ---------- */
+details.wrongbox{margin-top:6px}
+details.wrongbox summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center}
+.wrongitem{border-top:1px dashed var(--line);padding:12px 2px}
+.wrongitem:first-of-type{border-top:0}
+.wrongitem>.q{font-weight:700}
+.meta{font-size:13px;color:var(--muted)}
+.tag{display:inline-block;background:var(--chip);border-radius:6px;padding:0 8px;
+font-size:13px;font-weight:700;margin-right:6px}
+.ansline{font-size:15px;margin-top:2px}
+.ansline>.mine{color:var(--bad);font-weight:700}
+.ansline>.right{color:var(--good);font-weight:700}
+.explain{font-size:14.5px;color:var(--muted);margin-top:2px}
+
+/* ---------- quiz ---------- */
+.quiztop{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.quiztop>.pos{font-weight:900;font-size:16px}
+.quiztop>.score{margin-left:auto;font-weight:700;color:var(--muted);font-size:15px}
+.quiztop>.score>b{color:var(--olive-deep);font-size:18px}
+.bar{height:10px;background:var(--chip);border-radius:999px;overflow:hidden;margin:12px 0 4px}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--olive),var(--accent));
+border-radius:999px;transition:width.35s ease}
+@media (prefers-reduced-motion: reduce){.bar>i{transition:none}}
+.qtext{font-size:clamp(18px,4.6vw,22px);font-weight:700;line-height:1.75;margin:14px 0 18px;white-space:pre-wrap}
+.qmeta{margin-top:2px}
+
+.tf{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tf button{
+border:2px solid var(--line);background:var(--panel2);border-radius:16px;
+padding:20px 8px;font-size:20px;font-weight:900;
+}
+.tf button>.sym{display:block;font-size:52px;line-height:1.15}
+.opts{display:grid;gap:10px}
+.opts button{
+text-align:left;border:2px solid var(--line);background:var(--panel2);
+border-radius:14px;padding:13px 16px;font-size:17px;line-height:1.55;
+}
+.opts button>.letter{font-weight:900;color:var(--olive-deep);margin-right:8px}
+button.pick-good{border-color:var(--good)!important;background:var(--good-bg)!important}
+button.pick-bad{border-color:var(--bad)!important;background:var(--bad-bg)!important}
+button:disabled{cursor:default;opacity:.92}
+
+.fillrow{display:flex;gap:10px;flex-wrap:wrap}
+.fillrow input{
+flex:1 1 220px;border:2px solid var(--line);background:var(--panel2);
+border-radius:12px;padding:12px 14px;font-size:18px;min-height:52px;
+}
+.fillrow input:focus{outline:2px solid var(--olive);outline-offset:1px}
+.fillrow button{border:0;border-radius:12px;background:var(--olive);color:#fbfcf8;
+font-weight:900;font-size:17px;padding:0 26px;min-height:52px}
+@media (prefers-color-scheme: dark){.fillrow button{color:#16200f}}
+.hint{font-size:13.5px;color:var(--muted);margin-top:8px}
+textarea{
+width:100%;border:2px solid var(--line);background:var(--panel2);border-radius:12px;
+padding:12px 14px;font-size:17px;min-height:96px;resize:vertical;
+}
+textarea:focus{outline:2px solid var(--olive);outline-offset:1px}
+.selfgrade{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.selfgrade button{border-radius:14px;font-size:17px;font-weight:900;padding:14px 8px;border:2px solid}
+.selfgrade>.yes{border-color:var(--good);background:var(--good-bg);color:var(--good)}
+.selfgrade>.no{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+
+.feedback{margin-top:18px;border-radius:14px;padding:16px 18px;display:none}
+.feedback.show{display:block}
+.feedback.good{background:var(--good-bg)}
+.feedback.bad{background:var(--bad-bg)}
+.feedback>.verdict{font-size:20px;font-weight:900}
+.feedback.good>.verdict{color:var(--good)}
+.feedback.bad>.verdict{color:var(--bad)}
+.feedback>.right-ans{font-size:17px;margin-top:4px;white-space:pre-wrap}
+.feedback>.right-ans>b{color:var(--good)}
+.feedback>.explain{color:inherit;opacity:.85}
+.nextbtn{
+display:none;width:100%;margin-top:16px;border:0;border-radius:14px;
+background:var(--olive);color:#fbfcf8;font-size:18px;font-weight:900;padding:14px;letter-spacing:.06em;
+}
+@media (prefers-color-scheme: dark){.nextbtn{color:#16200f}}
+.nextbtn.show{display:block}
+.quit{margin-top:14px;text-align:center}
+.quit button{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:14px;padding:8px 16px}
+
+/* ---------- result ---------- */
+.scorebig{text-align:center;padding:8px 0 2px}
+.scorebig>.num{font-family:"Noto Serif TC",serif;font-size:76px;font-weight:900;line-height:1.1;color:var(--olive-deep)}
+.scorebig>.num>small{font-size:26px;color:var(--muted)}
+.scorebig>.rate{font-size:17px;color:var(--muted)}
+.scorebig>.rate>b{color:var(--ink)}
+.perfect{text-align:center;font-size:18px;font-weight:900;color:var(--good);padding:10px 0}
+
+[hidden]{display:none!important}
+@media (max-width:480px){
+.card{padding:16px}
+.tf button>.sym{font-size:44px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ===== 設定 ===== -->
+<section id="view-setup">
+<div class="hero">
+<h1>全民國防教育測驗</h1>
+<p>題庫共 239 題，隨機抽題、即時對答案，錯題自動記錄下來重練。</p>
+<div class="stats">
+<span>是非 <b>74</b></span><span>選擇 <b>79</b></span>
+<span>填充 <b>59</b></span><span>問答 <b>27</b></span>
+</div>
+</div>
+
+<div class="card">
+<h2>開始測驗</h2>
+<p class="sub">選好題型和題數，題目會隨機抽出並打亂順序。</p>
+<div class="label">題型</div>
+<div class="seg" id="typeSeg" role="group" aria-label="題型"></div>
+<div class="label">題數</div>
+<div class="seg" id="countSeg" role="group" aria-label="題數"></div>
+<button class="primary" id="startBtn">開始作答</button>
+</div>
+
+<div class="card" id="historyCard" hidden>
+<h2>歷史錯題 <span class="tag" id="historyCount"></span></h2>
+<p class="sub">存在這台裝置的瀏覽器裡，下次開啟還在；重練答對後會自動移出清單。</p>
+<details class="wrongbox">
+<summary>查看錯題清單</summary>
+<div id="historyList"></div>
+</details>
+<div class="rowbtns">
+<button class="primary" id="practiceWrongBtn">只練錯題</button>
+<button class="ghost danger-ghost" id="clearWrongBtn">清除錯題紀錄</button>
+</div>
+<div class="rowbtns" id="clearConfirm" hidden>
+<button class="ghost danger-ghost" id="clearYesBtn">確定清除全部錯題</button>
+<button class="ghost" id="clearNoBtn">取消</button>
+</div>
+</div>
+</section>
+
+<!-- ===== 作答 ===== -->
+<section id="view-quiz" hidden>
+<div class="card" style="margin-top:0">
+<div class="quiztop">
+<span class="pos" id="posText"></span>
+<span class="tag" id="typeTag"></span>
+<span class="score">答對 <b id="scoreText">0</b> 題</span>
+</div>
+<div class="bar"><i id="barFill"></i></div>
+<div class="meta qmeta" id="qMeta"></div>
+<div class="qtext" id="qText"></div>
+<div id="answerArea"></div>
+<div class="feedback" id="feedback" aria-live="polite"></div>
+<button class="nextbtn" id="nextBtn">下一題</button>
+<div class="quit"><button id="quitBtn">結束測驗，回首頁</button></div>
+</div>
+</section>
+
+<!-- ===== 結果 ===== -->
+<section id="view-result" hidden>
+<div class="card" style="margin-top:0">
+<h2 style="text-align:center">測驗結果</h2>
+<div class="scorebig">
+<div class="num"><span id="finalScore">0</span><small> 分</small></div>
+<div class="rate" id="finalRate"></div>
+</div>
+<div class="rowbtns">
+<button class="primary" id="retryWrongBtn" hidden>只練錯題</button>
+<button class="ghost" id="againBtn">再測一次</button>
+<button class="ghost" id="homeBtn">回首頁</button>
+</div>
+</div>
+<div class="card" id="resultWrongCard">
+<h2>錯題清單 <span class="tag" id="resultWrongCount"></span></h2>
+<p class="sub">已存入歷史錯題，下次開啟可繼續重練。</p>
+<div id="resultWrongList"></div>
+</div>
+</section>
+
+</div>
+
+<script>
+var QUESTIONS = [{"type":"是非","code":"00292","page":"P.128","source":"課本課文題目","question":"我國為振興經濟並提升產業競爭力，以國防科技研發能量為基礎，以產業需求為導向，發展前瞻軍民通用科技，創造產業價值。","options":[],"answer":"○","explain":""},{"type":"是非","code":"00293","page":"P.128","source":"課本課文題目","question":"發展軍民通用科技可建構「國防帶動產業、產業支持國防」的良性循環。","options":[],"answer":"○","explain":""},{"type":"是非","code":"00294","page":"P.128","source":"課本課文題目","question":"為推動國防科技研發並需尖端科研人才，國防部與數位發展部成立「國防科技學研中心」，擔任國防科研領域智庫。","options":[],"answer":"╳","explain":"是國防部與科技部（今國科會）。"},{"type":"是非","code":"00295","page":"P.132","source":"課本課文題目","question":"瞬間爆量的訊息及其真假難辨的特性，都增加了國家安全防護的困擾與難度。","options":[],"answer":"○","explain":""},{"type":"是非","code":"00296","page":"P.133","source":"課本課文題目","question":"「採購自主」是我國國防戰力發展的最終目標，在國家安全情勢與有限資源的衡量下，武器外購成為捍衛主權與領土的選項之一。","options":[],"answer":"╳","explain":"國防自主。"},{"type":"是非","code":"00253","page":"P.106","source":"課本課文題目","question":"我國自製的雲豹八輪甲車，整體設計是以適合臺灣地形需求的前提進行，配備光電及熱影像儀與射控電腦強化打擊精準度。","options":[],"answer":"○","explain":""},{"type":"是非","code":"00254","page":"P.106","source":"課本課文題目","question":"CM-11 勇虎式戰車，是我國陸軍戰甲車發展中心獨立研發生產的自製武器。","options":[],"answer":"╳","explain":"是與美國通用動力公司共同研發。"},{"type":"是非","code":"00255","page":"P.107","source":"課本課文題目","question":"紅隼反裝甲火箭可提供地面輕裝與支援部隊於城鎮戰、陣地戰等的攻擊火力，用於反裝甲及攻堅。","options":[],"answer":"○","explain":""},{"type":"是非","code":"00256","page":"P.107","source":"課本課文題目","question":"陸射天劍二型防空系統，是把空射型的飛彈改裝由發射車發射，為我國外購新式武器。","options":[],"answer":"╳","explain":"由中山科學研究院研發生產。"},{"type":"是非","code":"00257","page":"P.108","source":"課本課文題目","question":"T112 步槍在設計上納入「人因工程」考量，提供慣用左手射擊的可行性。","options":[],"answer":"○","explain":""},{"type":"是非","code":"00258","page":"P.109","source":"課本課文題目","question":"錦江級巡邏艦為反制中共航空母艦所研發的「航母殺手」，是穿浪型雙船體巡邏艦，具有匿蹤、快速及火力強的特色。","options":[],"answer":"╳","explain":"沱江級巡邏艦。"},{"type":"是非","code":"00259","page":"P.110","source":"課本課文題目","question":"光華六號飛彈快艇，船體有抗雷達波特殊匿蹤塗料，配備雄風二型反艦飛彈，另可搭載干擾火箭。","options":[],"answer":"○","explain":""},{"type":"是非","code":"00001","page":"P.6","source":"課本課文題目","question":"國家安全是一種客觀的感受，不會因時間、地點、客體的不同，而有不同的型態與定義。","options":[],"answer":"╳","explain":"國家安全是一種客觀的感受，會因時間、地點、客體的不同，而有不同的型態與定義。"},{"type":"是非","code":"00002","page":"P.6","source":"課本課文題目","question":"國家安全是國家存續的保障，是人民得以維持其生活型態的指標。","options":[],"answer":"○","explain":""},{"type":"是非","code":"00003","page":"P.7","source":"課本課文題目","question":"隨著時代演進與發展，國家安全威脅趨向一元化，只局限在軍事方面議題。","options":[],"answer":"╳","explain":"趨向多元，諸如軍事、政治、外交、經濟、氣候及疾病等，舉凡與人民生活息息相關者，皆含括在內。"},{"type":"是非","code":"00004","page":"P.8","source":"課本課文題目","question":"廣義而言，一群擁有共同語言、文化、種族、宗教、領土、政權或歷史的人，無法被稱為是一個國家。","options":[],"answer":"╳","explain":"皆有可能被稱為是一個國家。"},{"type":"是非","code":"00005","page":"P.8","source":"課本課文題目","question":"主權是能代表國家行使治理權的機構體系。","options":[],"answer":"╳","explain":"政府。"},{"type":"是非","code":"00011","page":"P.10","source":"課本課文題目","question":"廣義上來說，「國家安全」在概念上是指只要人民免於受到威脅就是國家安全，其餘可以忽略。","options":[],"answer":"╳","explain":"國家安全包含人民、領土、政府、主權免於受到威脅。"},{"type":"是非","code":"00012","page":"P.10","source":"課本課文題目","question":"國家處於不安全狀態時，只有政府或主權會遭受影響，人民、領土不會受到影響。","options":[],"answer":"╳","explain":"皆會受到影響。"},{"type":"是非","code":"00013","page":"P.10","source":"課本課文題目","question":"人們對於安全的感受與追求皆有所不同，但其共同點，都是希望生活不受影響與威脅。","options":[],"answer":"○","explain":""},{"type":"是非","code":"00014","page":"P.11","source":"課本課文題目","question":"傳統的安全概念以軍事作戰為核心，也是早期威脅國家安全的主要因素——「戰爭」。","options":[],"answer":"○","explain":""},{"type":"是非","code":"00021","page":"P.14","source":"課本課文題目","question":"傳統安全威脅主要關注的問題，可分為兩個範疇，其一就是如何應對戰爭威脅與軍事入侵。","options":[],"answer":"○","explain":""},{"type":"是非","code":"00022","page":"P.14","source":"課本課文題目","question":"如何防範來自外部的政治、外交干預與顛覆，屬於非傳統安全威脅的範疇。","options":[],"answer":"╳","explain":"屬於傳統安全威脅範疇。"},{"type":"是非","code":"00023","page":"P.14","source":"課本課文題目","question":"環顧當前我國所面臨的傳統安全威脅，主要是來自於中共的針對性軍事演習、常態性的軍事挑釁、發動武力犯臺威脅、政治打壓與外交爭奪等。","options":[],"answer":"○","explain":""},{"type":"是非","code":"00039","page":"P.22","source":"課本課文題目","question":"自古以來，戰爭與災禍始終是影響人類生命財產安全的最大威脅。","options":[],"answer":"○","explain":""},{"type":"是非","code":"00040","page":"P.22","source":"課本課文題目","question":"保衛國家安全有關的事務皆是軍人及公務員的職責，國家安全更是全體軍公教人員的共同責任。","options":[],"answer":"╳","explain":"保衛國家安全有關的事務皆需要有全民的支持，國家安全更是全民的共同責任。"},{"type":"是非","code":"00041","page":"P.22","source":"課本課文題目","question":"全民關注、支持與參與國防，儲備可恃的總體戰力，是預防戰爭最積極也最有效的方式。","options":[],"answer":"○","explain":""},{"type":"是非","code":"00042","page":"P.22","source":"課本課文題目","question":"國家擁有堅強的國防力量與堅定的精神戰力，可降低戰爭發生的可能性。","options":[],"answer":"○","explain":""},{"type":"是非","code":"00043","page":"P.23","source":"課本課文題目","question":"全民國防以建構全方位、全民參與、全民信賴及總體防衛為目標。","options":[],"answer":"○","explain":""},{"type":"是非","code":"00044","page":"P.24","source":"課本課文題目","question":"長期以來，中共在兩岸關係的處理上，只採取統戰策略，並適時搭配三戰作為，意圖瓦解民眾心防。","options":[],"answer":"╳","explain":"經常採取和戰兩手策略。"},{"type":"是非","code":"00056","page":"P.26","source":"課本課文題目","question":"為了深耕全民防衛理念，政府將推動全民防衛教育視為重要政策工作。","options":[],"answer":"╳","explain":"為了深耕全民國防理念，政府將推動全民國防教育視為重要政策工作。"},{"type":"是非","code":"00057","page":"P.26","source":"課本課文題目","question":"《全民國防教育法》施行以後，由教育部擔任中央主管機關，擬訂全盤政策指導。","options":[],"answer":"╳","explain":"由國防部擔任中央主管機關。"},{"type":"是非","code":"00058","page":"P.26","source":"課本課文題目","question":"《全民國防教育法》於民國 94 年 2 月 2 日公布並正式施行，且訂定這一天為全民國防教育日。","options":[],"answer":"╳","explain":"民國 95 年 2 月 1 日正式施行。全民國防教育日為 9 月 3 日。"},{"type":"是非","code":"00059","page":"P.26","source":"課本課文題目","question":"為了擴大民眾參與，全方位、多觸角的為全民國防教育扎根，我國將軍人節與全民國防教育日訂為同一天。","options":[],"answer":"○","explain":""},{"type":"是非","code":"00073","page":"P.30","source":"課本課文題目","question":"以色列實施全民皆兵政策，男性必須服役，女性則可選擇性應徵入伍。","options":[],"answer":"╳","explain":"以色列是男女皆兵。"},{"type":"是非","code":"00074","page":"P.30","source":"課本課文題目","question":"在以色列的全民國防實踐中，特別重視民眾的人格教育，並結合特殊紀念日，強化民眾愛國意識。","options":[],"answer":"╳","explain":"精神教育。"},{"type":"是非","code":"00075","page":"P.31～32","source":"課本課文題目","question":"以色列與瑞士男性公民都有服兵役的義務，且皆為年滿 18 歲須入伍服役。","options":[],"answer":"╳","explain":"以色列年滿 18 歲，瑞士年滿 20 歲。"},{"type":"是非","code":"00076","page":"P.32","source":"課本課文題目","question":"瑞士在兩次世界大戰中均未遭受戰火波及，其主要原因是擁有易守難攻的地勢，以及有同盟國保護之故。","options":[],"answer":"╳","explain":"瑞士全民一致展現強烈的抗敵意志，更持續強化國防各項作為。"},{"type":"是非","code":"00097","page":"P.38","source":"課本課文題目","question":"全民國防理念的實踐會因歷史淵源、政治形態、風俗國情、地理環境與資源多寡等關係而存在差異，但維護國家和人民安全及確保社會永續發展的目標則是相同的。","options":[],"answer":"○","explain":""},{"type":"是非","code":"00098","page":"P.38","source":"課本課文題目","question":"國防部施行新制教育召集，增加戰鬥教練課程時數，並依部隊任務不同施予各種情況之演練課目，顯示出我國防衛國土的決心。","options":[],"answer":"○","explain":""},{"type":"是非","code":"00099","page":"P.38","source":"課本課文題目","question":"目前臺灣民眾對於傳統與非傳統安全威脅仍未有所警覺，諸如中共對臺威脅、少子女化危機、能源短缺、經濟發展停滯、新冠肺炎疫情影響等。","options":[],"answer":"╳","explain":"臺灣民眾皆已有所警覺。"},{"type":"是非","code":"00108","page":"P.42","source":"課本課文題目","question":"我國位處東北亞與東南亞的中間點，同時位居亞太海、空交通線要衝，面對各國在地緣政治上的博弈與競合時，我們應運用既有的優勢創造最大的機會與國家利益。","options":[],"answer":"○","explain":""},{"type":"是非","code":"00109","page":"P.43","source":"課本課文題目","question":"近年印太區域的情勢發展備受國際關注，與區域內國家維持良性互動、建立合作關係，我國應彰顯維護和平的堅定立場，以及重要的軍事地緣價值。","options":[],"answer":"○","explain":""},{"type":"是非","code":"00110","page":"P.44","source":"課本課文題目","question":"當前中國大陸憑藉著軍事、外交及經濟力量等優勢，主導國際事務與秩序發展。","options":[],"answer":"╳","explain":"美國。"},{"type":"是非","code":"00111","page":"P.44","source":"課本課文題目","question":"美國攜手友盟國家合作促進科技發展，同時共同維護區域安全利益；中國大陸則透過「一帶一路」倡議，試圖發展出屬於自己的遊戲規則。","options":[],"answer":"╳","explain":"美國攜手友盟國家合作促進經濟科技發展。"},{"type":"是非","code":"00145","page":"P.60","source":"課本課文題目","question":"中共不放棄以武力統一臺灣，且希望以過去在香港推動的「一國兩制」，作為處理臺灣問題的方向。","options":[],"answer":"○","explain":""},{"type":"是非","code":"00146","page":"P.60","source":"課本課文題目","question":"香港版的《國安法》不適用於不具香港公民身分者和犯罪地不在香港的情事，若該犯入境香港，香港政府無權逮捕。","options":[],"answer":"╳","explain":"香港版的《國安法》適用於不具香港公民身分者和犯罪地不在香港的情事，若該犯入境香港也可由香港政府依法逮捕。"},{"type":"是非","code":"00147","page":"P.61","source":"課本課文題目","question":"近年中共對我軍事威脅愈發白熱化，經常性藉實兵對抗、聯合登陸演習、網路駭客攻擊，以及在南海周邊執行遠海長航等作為，持續強化對臺軍事整備與恫嚇。","options":[],"answer":"╳","explain":"在臺海周邊執行遠海長航。"},{"type":"是非","code":"00148","page":"P.62","source":"課本課文題目","question":"在共軍對臺灣的軍事威脅中，各式彈道飛彈、巡弋飛彈及空射攻陸飛彈等射程，尚未能夠涵蓋臺灣全島。","options":[],"answer":"╳","explain":"各式飛彈射程均已能夠涵蓋臺灣全島。"},{"type":"是非","code":"00149","page":"P.63","source":"課本課文題目","question":"防空識別區是為了國家安全和空防需要而劃定的空域，局限在領空範圍內。","options":[],"answer":"╳","explain":"可能會大於一個國家的實際領空。"},{"type":"是非","code":"00166","page":"P.70","source":"課本課文題目","question":"近年中共欲爭取區域內主導權意圖日益明顯，對我軍事恫嚇亦日益頻繁，促使印太區域與臺海安全情勢備受全球關注。","options":[],"answer":"○","explain":""},{"type":"是非","code":"00167","page":"P.70","source":"課本課文題目","question":"當前美中競爭態勢之下，一旦爆發衝突，不僅可倚靠第二島鏈位置阻隔共軍海軍、空軍進入西太平洋，更能有效遏止東海與南海間的戰略通道。","options":[],"answer":"╳","explain":"第一島鏈。"},{"type":"是非","code":"00168","page":"P.71","source":"課本課文題目","question":"臺海局勢變化牽動著全球國際交通線安全與區域經濟發展。","options":[],"answer":"○","explain":""},{"type":"是非","code":"00169","page":"P.71","source":"課本課文題目","question":"依據臺美 21 世紀貿易倡議首批協定內容，其受益對象也包含擬赴中國大陸發展的中小型服務業者。","options":[],"answer":"╳","explain":"包含擬赴美發展的中小型服務業者。"},{"type":"是非","code":"00174","page":"P.72","source":"課本課文題目","question":"我國自製潛艦原型艦已累積成果，不僅厚植臺灣軍工產業，亦有助於不對稱戰力的發揮。","options":[],"answer":"○","explain":""},{"type":"是非","code":"00175","page":"P.72","source":"課本課文題目","question":"臺灣的進出口貿易 95%以上必須仰賴海運，海洋運輸業為我國海洋經濟產值最高的行業。","options":[],"answer":"○","explain":""},{"type":"是非","code":"00176","page":"P.72","source":"課本課文題目","question":"航空運輸對全球經濟至關重要，其運輸量占全部國際運輸總量比例 80%以上。","options":[],"answer":"╳","explain":"海洋運輸。"},{"type":"是非","code":"00177","page":"P.72","source":"課本課文題目","question":"近年臺灣「國艦國造、潛艦國造」政策，由財團法人船舶暨海洋產業研發中心與中、大型造船廠合作，承接海軍船艦與潛艦設計、製造，厚植本土國防造艦能力。","options":[],"answer":"○","explain":""},{"type":"是非","code":"00178","page":"P.73","source":"課本課文題目","question":"臺灣漁業非常發達，不僅鮪延繩釣船隻占全球第一，遠洋魷魚和秋刀魚漁業規模更名列世界前茅。","options":[],"answer":"○","explain":""},{"type":"是非","code":"00198","page":"P.83","source":"課本課文題目","question":"1982 年美國政府與「中華人民共和國」政府簽署《八一七公報》，同時向中華民國政府提出《臺灣關係法》。","options":[],"answer":"╳","explain":"向中華民國政府提出〈六項保證〉，《臺灣關係法》已於 1979 年制定。"},{"type":"是非","code":"00199","page":"P.83","source":"課本課文題目","question":"美國對臺灣推動各項軍售與合作的法源依據是《臺灣關係法》及〈六項保證〉。","options":[],"answer":"○","explain":""},{"type":"是非","code":"00200","page":"P.83","source":"課本課文題目","question":"在美國對臺〈六項保證〉當中，美國要求臺灣與中華人民共和國談判。","options":[],"answer":"╳","explain":"美國也不會施加壓力要求臺灣與中華人民共和國談判。"},{"type":"是非","code":"00201","page":"P.83","source":"課本課文題目","question":"美國在承認「中華人民共和國」政府後，美國國會制定了《臺灣關係法》，規範往後的美國與臺灣關係，該法也作為美國調停臺灣與中華人民共和國的基礎。","options":[],"answer":"╳","explain":"在〈六項保證〉中，美國並不尋求為臺灣與中華人民共和國之間作調停。"},{"type":"是非","code":"00202","page":"P.84","source":"課本課文題目","question":"在政府「資安即國安」的整體政策指引下，是以打造獲致世界信賴的資安系統與產業鏈為目標。","options":[],"answer":"○","explain":""},{"type":"是非","code":"00210","page":"P.90","source":"課本課文題目","question":"「和平四大支柱」提供具體國防政策方向，透過政府、國軍和民間的齊力合作，構建全民心理防線與堅實的國家安全屏障，以確保臺海和平穩定，為國家發展創造有利契機。","options":[],"answer":"○","explain":""},{"type":"是非","code":"00211","page":"P.91","source":"課本課文題目","question":"現階段我國國防基本理念，包含建立全民戰鬥力捍衛家園的共識與策略，集結軍、民及跨政府機構的力量，構築全社會防衛韌性。","options":[],"answer":"╳","explain":"全民總力。"},{"type":"是非","code":"00212","page":"P.92","source":"課本課文題目","question":"有鑑於當前戰略環境變化及國防安全威脅的多元化，我國國防戰略以逆向思維，有效運用有限資源，全力執行各項國防建設與整備工作","options":[],"answer":"╳","explain":"創新思維。"},{"type":"是非","code":"00213","page":"P.92","source":"課本課文題目","question":"我國「亞洲無人機AI 創新應用研發中心」，致力於開發先進的無人機技術，結合人工智慧、機器學習和大數據分析等技術，探索無人機在農業、環境監測、物流運輸、災害應急等領域的創新應用。","options":[],"answer":"○","explain":""},{"type":"是非","code":"00214","page":"P.93","source":"課本課文題目","question":"我國在情報、科研、資安防護、反制紅色地帶與認知戰威脅等領域，持續善盡和平的堅定守衛者職責，並積極與全球民主國家並肩合作，共同維護臺海安全穩定及印太區域和平繁榮。","options":[],"answer":"╳","explain":"反制灰色地帶。"},{"type":"是非","code":"00228","page":"P.98","source":"課本課文題目","question":"四方安全對話是美日印澳四國之間的非正式戰略對話，強調維持區域和平與穩定繁榮。","options":[],"answer":"○","explain":""},{"type":"是非","code":"00229","page":"P.99","source":"課本課文題目","question":"總統為決定國家安全有關之國防大政方針，或為因應國防重大緊急情勢，得召開國家安全會議。","options":[],"answer":"○","explain":""},{"type":"是非","code":"00230","page":"P.99","source":"課本課文題目","question":"全民防衛動員署是國防部的直屬機關。","options":[],"answer":"○","explain":""},{"type":"是非","code":"00231","page":"P.99","source":"課本課文題目","question":"國防部的軍事機關有陸軍司令部、海軍司令部、空軍司令部及憲兵指揮部。","options":[],"answer":"╳","explain":"憲兵指揮部是軍事機構。"},{"type":"是非","code":"00232","page":"P.99","source":"課本課文題目","question":"行政院為主管全國國防事務，提出國防政策之建議，制訂軍事戰略的機構。","options":[],"answer":"╳","explain":"國防部。"},{"type":"選擇","code":"00443","page":"P.106","source":"課本課文題目","question":"由美國通用動力公司與我國陸軍戰甲車發展中心共同研發的武器為何？","options":["A. 雲豹八輪甲車","B. 勇虎式戰車","C. 雷霆 2000 多管火箭系統","D. M1A2T 戰車"],"answer":"B","explain":""},{"type":"選擇","code":"00391","page":"P.74","source":"課本課文題目","question":"《聯合國海洋法公約》所賦予可獨占海洋資源開發或漁業等經濟權益的範圍稱之為？","options":["A. 獨立經濟海域","B. 專用經貿海域","C. 專門開發海域","D. 專屬經濟海域"],"answer":"D","explain":""},{"type":"選擇","code":"00309","page":"P.10","source":"課本課文題目","question":"人們會因不同時間、空間、對象而對安全有不同需求，對地處海島或低窪地區國家的人民來說，下列何者是他們對安全的需求？","options":["A. 能夠健康的活下去","B. 不受天災侵襲、不成為環境難民","C. 有一處遮風避雨之所","D. 三餐能溫飽"],"answer":"B","explain":""},{"type":"選擇","code":"00323","page":"P.27","source":"課本課文題目","question":"依據我國《全民國防教育法》所示，全民國防教育以經常方式實施為原則，其範圍包括：(一)(　　)教育；(二)政府機關(構)在職教育；(三)(　　)教育；(四)國防文物保護、宣導及教育。上述缺空依序應為？","options":["A. 學校→社會","B. 國中→高中","C. 國民→國防","D. 普通→進階"],"answer":"A","explain":""},{"type":"選擇","code":"00324","page":"P.28","source":"課本課文題目","question":"我國的全民國防教育作為有許多形式，包含各軍種舉辦暑期戰鬥營、寒假戰鬥營，以多元教學、寓教於樂的方式，引導學員體驗各軍種部隊特色，其中前往國境南端的外島研習營隊，是踏上我國的哪座島嶼？","options":["A. 東沙島","B. 菊島","C. 太平島","D. 高登島"],"answer":"C","explain":""},{"type":"選擇","code":"00310","page":"P.11","source":"課本課文題目","question":"「國家安全」是國家能正常運作的保證，也是確保國家安定繁榮的根本之道，而其前提便是獲致充分的安全保障，下列何者不包含在內？","options":["A. 人民生活不受外力干涉與生存不受威脅","B. 領土完整不受他國侵犯","C. 政府功能獨立且正常運作","D. 主權由其他國家保護"],"answer":"D","explain":""},{"type":"選擇","code":"00458","page":"P.128","source":"課本課文題目","question":"下列何者是我國發展軍民通用科技的目標之一？","options":["A. 增加對外軍售收入","B. 強化自主國防並發達國家經濟","C. 減少國防科技研發資金投入","D. 簡化產業結構"],"answer":"B","explain":""},{"type":"選擇","code":"00402","page":"P.82","source":"課本課文題目","question":"下列有關當前我國的國家安全政策，何者不包含在內？","options":["A. 確保臺海周邊穩定","B. 拓展國防軍事交流","C. 推動傳統安全合作","D. 增進資安聯防能量"],"answer":"C","explain":""},{"type":"選擇","code":"00444","page":"P.107","source":"課本課文題目","question":"為支援部隊於城鎮戰、陣地戰的攻擊火力，利於單兵機動及定點狙擊作戰。上述是指哪一項國造武器？","options":["A. FGM-148 標槍飛彈","B. 紅隼反裝甲火箭","C. 六六火箭彈","D. 拖式飛彈"],"answer":"B","explain":""},{"type":"選擇","code":"00445","page":"P.108","source":"課本課文題目","question":"為提升我國現有 5.56 公厘戰鬥步槍性能及作戰適用性所研製的 T112 新式戰鬥步槍，是國軍現役哪一款步槍的後繼槍種？","options":["A. T65K2","B. T65K1","C. T86","D. T91"],"answer":"D","explain":""},{"type":"選擇","code":"00446","page":"P.109","source":"課本課文題目","question":"我國沱江級巡邏艦的使用時機為何？","options":["A. 反制航空母艦","B. 對抗海峽封鎖","C. 突破第一島鏈","D. 反潛制空"],"answer":"A","explain":""},{"type":"選擇","code":"00447","page":"P.109","source":"課本課文題目","question":"成功級飛彈巡防艦，在臺灣負責反潛作戰及艦隊區域防空任務。請問該艦為美國哪一等級巡防艦的修改型？","options":["A. 紀德級驅逐艦","B. 派里級巡防艦","C. 拉法葉級巡防艦","D. 諾克斯級巡防艦"],"answer":"B","explain":""},{"type":"選擇","code":"00305","page":"P.10","source":"課本課文題目","question":"若國家處於不安全狀態，除了人民、領土、政府或主權會遭受影響外，還有什麼將受到牽連？","options":["A. 國防武力與存續","B. 國際利益與存續","C. 國家實力與存續","D. 國家利益與存續"],"answer":"D","explain":""},{"type":"選擇","code":"00306","page":"P.10","source":"課本課文題目","question":"安全是一種什麼感受，會隨著所處時間、空間甚至對象的不同，而產生不同需求？","options":["A. 他觀","B. 客觀","C. 主觀","D. 綜觀"],"answer":"C","explain":""},{"type":"選擇","code":"00344","page":"P.45","source":"課本課文題目","question":"中共的「21 世紀海上絲綢之路」不包含下列何者？","options":["A. 越南","B. 俄羅斯","C. 印度","D. 肯亞"],"answer":"B","explain":""},{"type":"選擇","code":"00345","page":"P.46","source":"課本課文題目","question":"在下列哪一事情之後，國際經濟轉差，發展中國家尤甚，債務壓力陡升？","options":["A. 以哈戰爭","B. 以伊戰爭","C. 新冠肺炎疫情","D. 美國對等關稅"],"answer":"C","explain":""},{"type":"選擇","code":"00365","page":"P.60","source":"課本課文題目","question":"中共當局希望以(　　)，作為處理臺灣問題的方向。缺空宜填？","options":["A. 一中一臺","B. 一個中國","C. 九二共識","D. 一國兩制"],"answer":"D","explain":""},{"type":"選擇","code":"00307","page":"P.10","source":"課本課文題目","question":"人們會因不同時間、空間、對象而對安全有不同需求，對弱勢國家的人民來說，下列何者不是他們對安全的需求？","options":["A. 能夠健康的活下去","B. 三餐能溫飽","C. 有一處遮風避雨之所","D. 對政府發動革命"],"answer":"D","explain":""},{"type":"選擇","code":"00325","page":"P.28","source":"課本課文題目","question":"我國的全民國防教育作為有許多形式，例如舉辦全民國防校園活動，請問下列何者不包含在內？","options":["A. 全國高級中等學校儀隊競賽","B. 創意愛國歌曲暨勵志歌曲競賽","C. 學生實彈射擊體驗","D. 摺棉被競賽"],"answer":"D","explain":""},{"type":"選擇","code":"00326","page":"P.31","source":"課本課文題目","question":"下列哪一個國家實施全民皆兵的政策，是擊潰強敵而立足中東的保國之道，其公民無分男女，除特殊情況外，年滿 18 歲即必須入伍服現役？","options":["A. 以色列","B. 巴勒斯坦","C. 埃及","D. 約旦"],"answer":"A","explain":""},{"type":"選擇","code":"00308","page":"P.10","source":"課本課文題目","question":"人們會因不同時間、空間、對象而對安全有不同需求，對受戰火肆虐國家的人民來說，下列何者是他們對安全的需求？","options":["A. 生命能受到保障與延續","B. 對其他國家發動戰爭","C. 成為革命戰士","D. 增加房地產市場投資"],"answer":"A","explain":""},{"type":"選擇","code":"00460","page":"P.129","source":"課本課文題目","question":"22.AI 技術發展起先多聚焦於哪一領域，必須經過重大修改、調整與測試，才能符合國防所需？","options":["A. 醫療領域","B. 工業領域","C. 商業領域","D. 教育領域"],"answer":"C","explain":""},{"type":"選擇","code":"00461","page":"P.130","source":"課本課文題目","question":"23.在國艦國造的政策引導下，我國造船產業配合什麼策略，逐步擴大內需、活絡經濟動能？","options":["A. 集中所有資源於一個項目","B. 長期規劃、分批造艦","C. 完全依賴國外技術","D. 短期衝刺，快速完成"],"answer":"B","explain":""},{"type":"選擇","code":"00317","page":"P.23","source":"課本課文題目","question":"24.在全民國防的功能中，凝聚全民向心力是非常重要的一項，用以鼓勵全民共同參與並重視國防相關事務，藉此建立什麼，進而理解並支持國防建設與相關政策？","options":["A. 國家安全共識","B. 國家防衛意識","C. 國際觀","D. 社會安全共識"],"answer":"A","explain":""},{"type":"填充","code":"00318","page":"P.23","source":"課本課文題目","question":"25.在全民國防的功能中，整合全民總力是相當重要的，必須秉持「納動員於（　　）、寓戰備於（　　）、藏熟練於（　　）」的精神。上述缺空依序應為？","options":[],"answer":"施政→經建→演訓","explain":""},{"type":"選擇","code":"00427","page":"P.99","source":"課本課文題目","question":"26.主管全國國防事務，提出國防政策之建議，制定軍事戰略。上述內容為下列何者的權責？","options":["A. 內政部","B. 行政院","C. 國防部","D. 總統"],"answer":"C","explain":""},{"type":"選擇","code":"00392","page":"P.75","source":"課本課文題目","question":"27.2013 年 4 月 10 日簽署《臺日漁業協議》，保障我國漁船在「協議適用海域」內的漁事作業權益，不受日本公務船干擾。請問上述「協議適用海域」是指何處以南及八重山與宮古群島以北之間海域？","options":["A. 北緯 27 度","B. 南緯 27 度","C. 北緯 72 度","D. 南緯 72 度"],"answer":"A","explain":""},{"type":"填充","code":"00316","page":"P.22","source":"課本課文題目","question":"28.人為的戰爭是可以預防和避免的，國家有堅強的國防力量與堅定的精神戰力，就能對可能入侵的敵人產生嚇阻作用，降低戰爭發生的可能性。故全民關注、支持與參與國防，儲備可恃的總體戰力，是（　　）最積極也最有效的方式。缺空宜填？","options":[],"answer":"預防戰爭","explain":""},{"type":"選擇","code":"00459","page":"P.128","source":"課本課文題目","question":"29.「五大信賴產業」為我國未來布局全球的重點產業，下列何者不包含在之內？","options":["A. 生醫","B. 軍工","C. 安控","D. 半導體"],"answer":"A","explain":""},{"type":"填充","code":"00411","page":"P.91","source":"課本課文題目","question":"30.在基於（　　）、保衛國家安全及應對中共軍事威脅前提下，當前我國的國防建設著重於整體規劃與長遠發展，以建立堅韌、永續的防衛與嚇阻實力。缺空宜填？","options":[],"answer":"維護國家利益","explain":""},{"type":"選擇","code":"00414","page":"P.92","source":"課本課文題目","question":"31.國軍統合運用全國人力、物力，完備動員能量與機制，發揮創新與哪一項優勢，嚇阻敵不敢軍事冒進？","options":["A. 不平衡作戰","B. 不對稱作戰","C. 平衡作戰","D. 對稱作戰"],"answer":"B","explain":""},{"type":"選擇","code":"00401","page":"P.82","source":"課本課文題目","question":"32.我國在當前全球高度關注印太及兩岸局勢發展的重要時刻，主要是以什麼來捍衛民主自由制度？","options":["A. 經濟力量","B. 國防力量","C. 文化力量","D. 外交力量"],"answer":"B","explain":""},{"type":"選擇","code":"00322","page":"P.26","source":"課本課文題目","question":"33.請問我國的「全民國防教育日」是幾月幾日？","options":["A. 9 月 3 日","B. 9 月 21 日","C. 3 月 9 日","D. 10 月 3 日"],"answer":"A","explain":""},{"type":"選擇","code":"00327","page":"P.32","source":"課本課文題目","question":"34.瑞士是地處歐洲內陸的山地國家，在兩次世界大戰中均未遭受戰火波及，除了擁有易守難攻的地勢與全民強烈的抗敵意志外，瑞士還採取哪一種戰略？","options":["A. 總體防禦","B. 個體防禦","C. 積極進攻","D. 機動游擊"],"answer":"A","explain":""},{"type":"選擇","code":"00328","page":"P.32","source":"課本課文題目","question":"35.凡年滿幾歲的瑞士男性公民，皆有服兵役的義務，並且接受 4 個月的軍事訓練，其後每年再定期複訓，直至 50 歲才完全除役？","options":["A. 17 歲","B. 18 歲","C. 19 歲","D. 20 歲"],"answer":"D","explain":""},{"type":"填充","code":"00329","page":"P.32","source":"課本課文題目","question":"36.一旦發生戰爭，瑞士政府可於（　　）小時內動員（　　）萬人投入作戰。上述缺空依序應為？","options":[],"answer":"48→35","explain":""},{"type":"選擇","code":"00428","page":"P.99","source":"課本課文題目","question":"37.下列有關我國確立民主國防體制的具體作為，何者正確？","options":["A. 國防多元化","B. 素人政治","C. 文人領軍","D. 軍人專政"],"answer":"C","explain":""},{"type":"選擇","code":"00423","page":"P.97","source":"課本課文題目","question":"38.下列何者是我國聯合國際力量提升防衛韌性的重要基礎？","options":["A. 強化友盟合作","B. 進行聯合軍演","C. 提供精良武器","D. 優化數位資訊"],"answer":"A","explain":""},{"type":"選擇","code":"00424","page":"P.98","source":"課本課文題目","question":"39.為了防堵中國大陸可能的威權主義擴張，區域國家的因應措施為何？","options":["A. 合作與結盟","B. 獨立對抗","C. 示弱討好","D. 隱忍姑息"],"answer":"A","explain":""},{"type":"選擇","code":"00330","page":"P.34","source":"課本課文題目","question":"40.下列哪一國政府對常備軍人的服役表現有多項獎勵措施，大部分僱主也將員工服役時的成就列為職務升遷與考核的依據？","options":["A. 以色列","B. 臺灣","C. 日本","D. 新加坡"],"answer":"D","explain":""},{"type":"選擇","code":"00390","page":"P.74","source":"課本課文題目","question":"41.領海是指領海基線起算向外延伸幾海里？","options":["A. 10 海里","B. 12 海里","C. 14 海里","D. 18 海里"],"answer":"B","explain":""},{"type":"選擇","code":"00403","page":"P.82","source":"課本課文題目","question":"42.臺灣作為全球自由民主的典範，將繼續與哪些國家攜手合作？","options":["A. 邦交國家","B. 鄰近國家","C. 全球民主國家","D. 發展中國家"],"answer":"C","explain":""},{"type":"填充","code":"00331","page":"P.34","source":"課本課文題目","question":"43.新加坡於 1984 年提出（　　）構想，其核心概念強調心理防衛、社會防衛、經濟防衛、民事防衛及軍事防衛；確保遭遇戰爭或天災威脅時，人民能迅速應變，維持國家與民生的正常運作和經濟穩定。缺空宜填？","options":[],"answer":"總體防衛","explain":""},{"type":"選擇","code":"00336","page":"P.38","source":"課本課文題目","question":"44.目前臺灣民眾對於傳統與非傳統安全威脅皆已有所警覺。而政府積極推廣防災士的訓練，其目的是為了建立什麼社區？","options":["A. 健康社區","B. 防衛社區","C. 堡壘社區","D. 韌性社區"],"answer":"D","explain":""},{"type":"選擇","code":"00339","page":"P.39","source":"課本課文題目","question":"45.下列何者為我國國防的核心理念，包含了國防軍事領域及面對傳統與非傳統安全威脅的防衛能力？","options":["A. 全民國防","B. 總體國防","C. 全域國防","D. 總戰力國防"],"answer":"A","explain":""},{"type":"選擇","code":"00319","page":"P.23","source":"課本課文題目","question":"46.在有了全民的支持與參與後，全民國防所能發揮的功能將更多元、更完備。請問全民國防的功能不包含下列何者？","options":["A. 鞏固全民心防","B. 凝聚全民向心力","C. 整合全民總力","D. 融合政軍力量"],"answer":"D","explain":""},{"type":"選擇","code":"00448","page":"P.110","source":"課本課文題目","question":"47.光華六號飛彈快艇是我國近岸作戰打擊武器，用來取代海鷗級飛彈快艇。請問光華六號飛彈快艇是參考哪一船艦的匿蹤外型？","options":["A. 康定級巡防艦","B. 基隆級驅逐艦","C. 成功級巡防艦","D. 濟陽級巡防艦"],"answer":"A","explain":""},{"type":"選擇","code":"00342","page":"P.44","source":"課本課文題目","question":"48.綜觀現階段的全球安全情勢，美國與下列何者普遍被視為競爭對手，並互為地緣政治的最大挑戰者？","options":["A. 日本","B. 中國大陸","C. 北韓","D. 印度"],"answer":"B","explain":""},{"type":"選擇","code":"00343","page":"P.45","source":"課本課文題目","question":"49.中共的「絲綢之路經濟帶」不包含下列何者？","options":["A. 土耳其","B. 哈薩克","C. 新加坡","D. 荷蘭"],"answer":"C","explain":""},{"type":"選擇","code":"00412","page":"P.91","source":"課本課文題目","question":"50.由中科院研發且量產的哪一項防空飛彈系統，其攔截高度為 70 公里，讓臺灣的防空及反飛彈攔截效能由低層提升至中層？","options":["A. 愛國者防空飛彈系統","B. 海劍羚防空飛彈系統","C. 復仇者防空飛彈系統","D. 強弓防空飛彈系統"],"answer":"D","explain":""},{"type":"填充","code":"00413","page":"P.92","source":"課本課文題目","question":"51.國軍籌建遠距、精準、機動與（　　）之武器裝備，並加強演練平戰轉換機制、建立去中心化指揮管制、戰力防護、全民防衛動員及交戰規則與法律支援作戰等項目，提升整體作戰效能。缺空宜填？","options":[],"answer":"無人化","explain":""},{"type":"選擇","code":"00366","page":"P.60","source":"課本課文題目","question":"52.香港版的《國安法》是針對防範、制止和懲治發生在香港特別行政區的犯罪行為，包含：(1)分裂國家、(2)顛覆國家政權、(3)恐怖活動、(4)勾結外國或境外勢力危害國家安全。上述哪些正確？","options":["A. (1)、(2)","B. (1)、(2)、(3)、(4)","C. (1)、(3)、(4)","D. (1)、(2)、(3)"],"answer":"B","explain":""},{"type":"選擇","code":"00422","page":"P.97","source":"課本課文題目","question":"53.下列有關國軍提升國防戰力與防衛韌性、完善不對稱作戰能量的作為，何者有誤？","options":["A. 在重要作戰區域內預設後勤物資補給點，加快運補效率","B. 當敵軍出現犯臺徵候時，快速進行後備動員，落實常後一體戰力整合","C. 嚴格管制電子裝備訊號特徵及隱蔽作為","D. 各類重要裝備採備接韌性與簡易配置概念，建置精準備接系統"],"answer":"D","explain":""},{"type":"選擇","code":"00368","page":"P.61","source":"課本課文題目","question":"54.依共軍現階段發展概況，其對臺主要作戰能力不包括下列哪一面向？","options":["A. 經濟監偵","B. 聯合封鎖","C. 聯合火力打擊","D. 聯合登陸作戰"],"answer":"A","explain":""},{"type":"選擇","code":"00369","page":"P.63","source":"課本課文題目","question":"55.中共為降低他國軍事力量的介入與干預，採取什麼作為以對印太周邊國家形成軍事威懾？","options":["A. 海、空軍航艦跨島鏈海空聯訓","B. 包圍他國領土","C. 飛越他國領空","D. 占領他國領地"],"answer":"A","explain":""},{"type":"選擇","code":"00370","page":"P.63","source":"課本課文題目","question":"56.下列何者是指為了國家安全和空防需要而劃定的空域？","options":["A. 防空識別區","B. 領海基線","C. 飛航情報區","D. 專屬經濟海域"],"answer":"A","explain":""},{"type":"選擇","code":"00381","page":"P.70","source":"課本課文題目","question":"57.我國位處第一島鏈的中心點，連接東北亞與東南亞，同時鏈結：(1)西太平洋、(2)南海、(3)印度洋、(4)麻六甲海峽、(5)白令海峽 航路。上述哪些正確？","options":["A. (1)、(4)、(5)","B. (1)、(2)、(3)","C. (1)、(2)、(5)","D. (2)、(3)、(5)"],"answer":"B","explain":""},{"type":"選擇","code":"00382","page":"P.70","source":"課本課文題目","question":"58.我國位處第一島鏈中心點，連接東北亞與東南亞。請問扼控中共進出島鏈的重要水道為下列哪兩個？(1)麻六甲海峽、(2)巴士海峽、(3)青津海峽、(4)宮古海峽。","options":["A. (1)、(2)","B. (1)、(3)","C. (2)、(3)","D. (2)、(4)"],"answer":"D","explain":""},{"type":"選擇","code":"00383","page":"P.70","source":"課本課文題目","question":"59.我國位處第一島鏈中心點位置，可阻隔共軍海軍、空軍進入下列何處？","options":["A. 南太平洋","B. 北太平洋","C. 西太平洋","D. 東太平洋"],"answer":"C","explain":""},{"type":"選擇","code":"00384","page":"P.71","source":"課本課文題目","question":"60.於 2023 年 6 月 1 日簽訂的「臺美 21 世紀貿易倡議」，其特色不包含下列何者？","options":["A. 用堆積木方式完成臺美 FTA 的重要一步","B. 近一步壓縮臺灣在國際經貿的地位","C. 代表臺灣經貿制度符合國際高標準的重要里程碑","D. 為 1979 年以來簽署結構最為完整的貿易協定"],"answer":"B","explain":""},{"type":"選擇","code":"00385","page":"P.71","source":"課本課文題目","question":"61.有關「臺美 21 世紀貿易倡議」後續簽署議題，下列何者為非？","options":["A. 國營企業","B. 數位貿易","C. 非市場經濟","D. 貿易便捷化"],"answer":"D","explain":""},{"type":"選擇","code":"00387","page":"P.72","source":"課本課文題目","question":"62.海洋運輸業為我國海洋經濟產值最高的行業。請問我國的進出口貿易有多少以上必須仰賴海運？","options":["A. 80%","B. 85%","C. 90%","D. 95%"],"answer":"D","explain":""},{"type":"選擇","code":"00388","page":"P.73","source":"課本課文題目","question":"63.臺灣海峽西部海底生物豐富，是魚類棲息的重要場所。請問臺灣海峽東部主要因下列何者的經過而帶來豐富的洄游性魚類，成為許多海洋生物的食物來源？","options":["A. 沿岸流","B. 涼流","C. 黑潮","D. 寒流"],"answer":"C","explain":""},{"type":"選擇","code":"00389","page":"P.74","source":"課本課文題目","question":"64.專屬經濟海域是指鄰接領海外側至距離領海基線多少海里間之海域？","options":["A. 200 海里","B. 150 海里","C. 100 海里","D. 50 海里"],"answer":"A","explain":""},{"type":"選擇","code":"00404","page":"P.83","source":"課本課文題目","question":"65.美國持續在《臺灣關係法》及〈六項保證〉的規範下，推動各項對臺軍售與合作，其目的為何？","options":["A. 增強臺灣的經濟實力","B. 幫助臺灣進行基礎建設","C. 協助臺灣增進整體防衛能力","D. 增進臺灣與全球的文化交流"],"answer":"C","explain":""},{"type":"選擇","code":"00408","page":"P.90","source":"課本課文題目","question":"66.完善的國防政策應該如何制訂？","options":["A. 固定不變","B. 呼應時勢與趨勢，依據國家特性與特質量身制訂","C. 由國際社會決定","D. 由國防單位全權決定"],"answer":"B","explain":""},{"type":"選擇","code":"00341","page":"P.44","source":"課本課文題目","question":"67.2001 年哪一事件的發生，國際安全再次面臨重大危機與挑戰，人們強烈意識到，國際秩序除受傳統安全威脅影響外，更多是來自非傳統安全威脅所產生的變數？","options":["A. 美國 911 事件","B. 日本 311 大地震","C. 臺灣 921 大地震","D. 廣島原子彈爆炸"],"answer":"A","explain":""},{"type":"選擇","code":"00337","page":"P.39","source":"課本課文題目","question":"68.臺灣與下列哪一個國家具有相近的島國特性？","options":["A. 菲律賓","B. 新加坡","C. 印尼","D. 斯里蘭卡"],"answer":"B","explain":""},{"type":"選擇","code":"00409","page":"P.90","source":"課本課文題目","question":"69.「和平四大支柱」與全民國防的理念密切相關且相輔相成。下列有關內涵何者錯誤？","options":["A. 加強與民主國家合作","B. 建構經濟安全","C. 強化國防力量","D. 建立穩定而有原則的兩岸關係凝聚力"],"answer":"D","explain":""},{"type":"選擇","code":"00410","page":"P.91","source":"課本課文題目","question":"70.國防部依總統「和平四大支柱」國家安全理念及下列何者的政策指導，規劃整體國防施政、國防事務革新、國防資源分配與運用，落實全民國防與不對稱作戰建軍？","options":["A. 立法院","B. 行政院","C. 教育部","D. 內政部"],"answer":"B","explain":""},{"type":"填充","code":"00415","page":"P.92","source":"課本課文題目","question":"71.我國積極推動國防自主，以及引進（　　）、無人系統等新興商用成熟技術應用，兼顧提升國軍戰力、培養未來研發人才及帶動地方產業發展。缺空宜填？","options":[],"answer":"人工智慧","explain":""},{"type":"選擇","code":"00416","page":"P.93","source":"課本課文題目","question":"72.國軍運用下列哪一項機制，配合各級政府，共同遂行關鍵基礎設施防護與應變制變？","options":["A. 三軍聯合作戰","B. 區域聯防","C. 平戰轉換","D. 去中心化"],"answer":"B","explain":""},{"type":"選擇","code":"00462","page":"P.130","source":"課本課文題目","question":"73.我國自製的哪一項武器裝備已進入量產階段，在其研發過程中所獲得的經驗和技術能量，將回饋給其他或下一代階段的國機國造計畫？","options":["A. 騰雲無人機","B. F-16V 戰鬥機","C. 勇鷹高教機","D. 巡飛彈無人機"],"answer":"C","explain":""},{"type":"選擇","code":"00442","page":"P.106","source":"課本課文題目","question":"74.由陸軍兵工整備發展中心開發生產，整體設計是以適合臺灣地形需求為前提進行，配備光電及熱影像儀強化打擊精準度，亦有射控電腦進行彈道運算。上述是指哪一項國造武器？","options":["A. 雲豹八輪甲車","B. 勇虎式戰車","C. 雷霆 2000 多管火箭系統","D. M1A2T 戰車"],"answer":"A","explain":""},{"type":"填充","code":"00421","page":"P.96","source":"課本課文題目","question":"75.當敵對臺武力進犯時，向內強化軍民整合機制，依「常態危機處理、不對稱戰力發揮、多域阻擊、（　　）與持久作戰」等階段，以削弱敵軍為原則，部署多層次防禦兵力，阻止敵奪取關鍵要地。缺空宜填？","options":[],"answer":"縱深守備","explain":""},{"type":"選擇","code":"00425","page":"P.98","source":"課本課文題目","question":"76.在逐漸成形的印太新秩序中，下列何者不是美國盟友？","options":["A. 緬甸","B. 臺灣","C. 菲律賓","D. 日本"],"answer":"A","explain":""},{"type":"選擇","code":"00426","page":"P.99","source":"課本課文題目","question":"77.制定國防政策、統合整體國力、督導所屬各單位與機關辦理國防有關事務。上述內容為下列何者的權責？","options":["A. 總統","B. 行政院","C. 國防部","D. 內政部"],"answer":"B","explain":""},{"type":"選擇","code":"00429","page":"P.99","source":"課本課文題目","question":"78.我國在確立民主國防體制後，關於國防體制與組織體系的敘述，下列何者正確？","options":["A. 行政院主管全國國防事務，提出國防政策之建議，制定軍事戰略","B. 國安局長為決定國家安全有關之國防大政方針，或為因應國防重大緊急情勢，得召開國家安全會議","C. 行政院為督導國防部之上級機關","D. 國防部長統率全國陸海空軍，為三軍統帥，行使統帥權指揮軍隊"],"answer":"C","explain":""},{"type":"選擇","code":"00430","page":"P.100","source":"課本課文題目","question":"79.戍守本島、外島各地區，以從事基本戰力與應變作戰能力訓練為主，另依狀況協力維護重要基地廠、庫設施安全，適切支援地區重大災害防救工作。上述內容是下列何者的平時任務？","options":["A. 陸軍部隊","B. 海軍部隊","C. 空軍部隊","D. 憲兵部隊"],"answer":"A","explain":""},{"type":"選擇","code":"00449","page":"P.111","source":"課本課文題目","question":"80.下列哪一項武器配備具電戰反制功能的主動雷達、GPS 導航系統；具有較強的抗電子干擾能力和地貌辨識能力，能攻擊中國大陸沿海主要目標？","options":["A. 雄風一型","B. 雄風二型","C. 雄風三型","D. 雄風四型"],"answer":"C","explain":""},{"type":"選擇","code":"00450","page":"P.113","source":"課本課文題目","question":"81.請問我國空軍史上最大的自製武器開發計畫，是開發下列哪一項武器？","options":["A. IDF 經國號戰鬥機","B. 海鯤號潛艦","C. 沱江艦","D. AT-3 自強號高級教練機"],"answer":"A","explain":""},{"type":"選擇","code":"00302","page":"P.8","source":"課本課文題目","question":"82.據 1933 年簽署的《蒙特維多國家權利義務公約》，在國際法上所謂的「國家」必須滿足四項條件，下列何者為非？","options":["A. 人民","B. 領土","C. 種族","D. 主權"],"answer":"C","explain":""},{"type":"選擇","code":"00303","page":"P.8","source":"課本課文題目","question":"83.下列關於國家組成的各項條件之敘述，何者錯誤？","options":["A. 主權：國家對內不具有統治權，對外有能力與其他國家建立關係","B. 政府：能代表國家行使治理權的機構體系","C. 領土：由國家擁有並能實際管理之土地或區域","D. 人民：即居住在該國的固定人口"],"answer":"A","explain":""},{"type":"選擇","code":"00304","page":"P.10","source":"課本課文題目","question":"84.下列何者在概念上可以說是人民、領土、政府、主權免於受到威脅？","options":["A. 國際安全","B. 國防安全","C. 國家安全","D. 兩岸安全"],"answer":"C","explain":""},{"type":"選擇","code":"00338","page":"P.39","source":"課本課文題目","question":"85.我國為持續推動哪一項政策，整合了軟實力、供應鏈、區域市場及觀光旅遊市場等，並持續培育專業人才，開創多方合作？","options":["A. 西進政策","B. 北方政策","C. 新南向政策","D. 東進政策"],"answer":"C","explain":""},{"type":"選擇","code":"00340","page":"P.39","source":"課本課文題目","question":"86.臺灣積極拓展國民外交及發揮人道關懷精神，發揮軟實力的作法不包含下列何者？","options":["A. 國際援助醫療團","B. 聯合國維和部隊","C. 邦交國農耕團","D. 臺灣搜救隊救災團"],"answer":"B","explain":""},{"type":"選擇","code":"00367","page":"P.61","source":"課本課文題目","question":"87.近年中共對我軍事威脅愈發白熱化，並持續強化對臺軍事整備與恫嚇，其經常性作為不包含下列何者？","options":["A. 實兵對抗","B. 聯合登陸演習","C. 網路駭客攻擊","D. 港口封鎖"],"answer":"D","explain":""},{"type":"填充","code":"00244","page":"P.98","source":"課本課文題目","question":"1.（　　）地區已成為全球政經軍發展的重點區域，該地區的新秩序也逐漸成形。","options":[],"answer":"印太","explain":""},{"type":"填充","code":"00245","page":"P.98","source":"課本課文題目","question":"2.四方安全對話是（　　）、（　　）、（　　）、（　　）四國之間的非正式戰略對話，強調維持區域和平與穩定繁榮。","options":[],"answer":"美；日；印；澳","explain":""},{"type":"填充","code":"00246","page":"P.99","source":"課本課文題目","question":"3.我國在確立「國防一元化」、「文人領軍」的民主國防體制後，由國家元首擔任三軍統帥，（　　）部長則由文人擔任。","options":[],"answer":"國防部","explain":""},{"type":"填充","code":"00247","page":"P.99","source":"課本課文題目","question":"4.（　　）統率全國陸海空軍，為三軍統帥，行使統帥權指揮軍隊。","options":[],"answer":"總統","explain":""},{"type":"填充","code":"00008","page":"P.8","source":"課本課文題目","question":"5.如果人民彼此之間缺乏共識，那麼國家的安全與（　　）將岌岌可危，這是顯示國家意識的重要性。","options":[],"answer":"國家存續","explain":""},{"type":"填充","code":"00009","page":"P.8","source":"課本課文題目","question":"6.在國家的組成條件中，（　　）是指居住在該國的固定人口；（　　）由國家擁有並能實際管理之土地或區域；（　　）能代表國家行使治理權的機構體系；（　　）是一個國家對內擁有實質統治權，對外則有與其他國家建立關係的能力。","options":[],"answer":"人民；領土；政府；主權","explain":""},{"type":"填充","code":"00030","page":"P.12","source":"課本課文題目","question":"7.（　　）指兩個強權國家不直接參戰，而由第三者來代替自己打仗的戰爭。","options":[],"answer":"代理人戰爭","explain":""},{"type":"填充","code":"00031","page":"P.12","source":"課本課文題目","question":"8.新型態的國家安全威脅幾乎無法以傳統軍事手段解決，故我們以往的「國防安全」稱為（　　）而將新興的威脅類型稱為（　　）。","options":[],"answer":"傳統安全；非傳統安全","explain":""},{"type":"填充","code":"00032","page":"P.15","source":"課本課文題目","question":"9.南海的周邊國家出於自身利益，為確保戰略控制及（　　），均積極參與領土聲索及海域內島礁主權爭奪。而我國的領土——（　　）即位處此一敏感區域。","options":[],"answer":"航行自由；太平島","explain":""},{"type":"填充","code":"00280","page":"P.106","source":"課本課文題目","question":"10.（　　）戰車因配備有熱影像儀、雷射測距儀、數位化彈道電腦，使其擁有行進間射擊與夜戰能力。","options":[],"answer":"CM-11 勇虎式","explain":""},{"type":"填充","code":"00281","page":"P.110","source":"課本課文題目","question":"11.我國第一艘自製潛艦（　　）的本土自製率達 40%，為國造潛艦打下堅實基礎，未來將配置 Mk48 Mod6 重型魚雷，具備優異的反潛與反艦能力。","options":[],"answer":"海鯤軍艦","explain":""},{"type":"填充","code":"00282","page":"P.116","source":"課本課文題目","question":"12.（　　）是我國自製可垂直起降的無人飛行載具，使用時機為城鎮及灘岸情監偵。","options":[],"answer":"魔羯旋翼型無人機","explain":""},{"type":"填充","code":"00283","page":"P.117","source":"課本課文題目","question":"13.（　　）是 IDF 經國號戰鬥機作為視距外對地打擊主力之一，用於破壞敵方機場跑道、雷達和人員聚集地。","options":[],"answer":"萬劍機場聯合遙攻武器","explain":""},{"type":"填充","code":"00284","page":"P.119","source":"課本課文題目","question":"14.（　　）戰搜直升機最大特點是頭頂有桅頂瞄準具，可自動對焦進行全方位掃瞄，能利用地形、地物掩蔽機身，大幅提高戰場生存能力。","options":[],"answer":"OH-58D 奇歐瓦戰士","explain":""},{"type":"填充","code":"00050","page":"P.22","source":"課本課文題目","question":"15.「全民國防」顧名思義就是全民的國防，舉凡與保衛國家安全有關的事務皆需要有全民的支持，（　　）更是全民的共同責任。","options":[],"answer":"國家安全","explain":""},{"type":"填充","code":"00051","page":"P.23","source":"課本課文題目","question":"16.中華民國之國防，為全民國防，包含國防軍事、（　　）、執行（　　）及與國防有關之政治、社會、經濟、心理、科技等直接、間接有助於達成國防目的之事務。","options":[],"answer":"全民防衛；災害防救","explain":""},{"type":"填充","code":"00052","page":"P.24","source":"課本課文題目","question":"17.現代環境資訊流通非常發達，訊息傳遞的管道多元且快速，中共利用各種機會與議題，在我國國內或國際間啟動（　　），影響臺灣民眾認知。","options":[],"answer":"認知作戰","explain":""},{"type":"填充","code":"00053","page":"P.25","source":"課本課文題目","question":"18.（　　）是中共第十屆「全國人大會議」通過的法律，該法放寬共軍武力犯臺的條件與範圍，讓共軍可以隨時發動戰事，增加更多對臺動武的實質空間。","options":[],"answer":"反分裂國家法","explain":""},{"type":"填充","code":"00068","page":"P.26","source":"課本課文題目","question":"19.（　　）是寓兵於民的嚇阻戰力、是以小搏大的生存關鍵。","options":[],"answer":"全民國防","explain":""},{"type":"填充","code":"00069","page":"P.26","source":"課本課文題目","question":"20.《全民國防教育法》正式施行後，全民國防成為全體軍民共同語言，從中央到地方，各級政府均全力落實與推廣，由（　　）擔任主管機關，擬定全盤政策指導。","options":[],"answer":"國防部","explain":""},{"type":"填充","code":"00070","page":"P.27","source":"課本課文題目","question":"21.我國從中央到地方，各級政府全力落實與推廣的重要政策工作是（　　），讓民眾在各個領域，都能藉由適切、多元的活動接觸國防、了解國防。","options":[],"answer":"全民國防教育","explain":""},{"type":"填充","code":"00089","page":"P.32","source":"課本課文題目","question":"22.瑞士的全民國防政策，採取總體防禦戰略，又稱為（　　）。","options":[],"answer":"刺蝟戰略","explain":""},{"type":"填充","code":"00090","page":"P.32","source":"課本課文題目","question":"23.瑞士在全民國防的實踐上，全國每年至少實施一次（　　）體驗，讓瑞士人民了解非常時期應如何緊急應變。","options":[],"answer":"地下生活","explain":""},{"type":"填充","code":"00091","page":"P.34","source":"課本課文題目","question":"24. 新加坡位於中南半島最南端，北接馬來西亞，南與印尼相隔，並扼守（　　）最南端出口，亦是連接太平洋（南海）與印度洋的海上交通樞紐。","options":[],"answer":"麻六甲海峽","explain":""},{"type":"填充","code":"00103","page":"P.38","source":"課本課文題目","question":"25. 我國將入伍訓練從（　　）週延長為（　　）週，且新增合理冒險、戰場抗壓、健康管理、運動科學概論、戰傷救護、求生訓練及戰術行軍等項目。","options":[],"answer":"5；8","explain":""},{"type":"填充","code":"00104","page":"P.40","source":"課本課文題目","question":"26. 落實（　　），可凝聚全民向心力和提升人民的防衛決心，更能在國家遭遇緊急時刻或受到任何安全威脅時，發揮國家總體戰力。","options":[],"answer":"全民國防","explain":""},{"type":"填充","code":"00105","page":"P.40","source":"課本課文題目","question":"27. 國防部於民國111年公布（　　），提供民眾面臨軍事危機或可能發生之災變時的緊急應變資訊。","options":[],"answer":"全民國防手冊","explain":""},{"type":"填充","code":"00106","page":"P.40","source":"課本課文題目","question":"28. 國防部民國114年公布（　　），除納入更詳盡的安全相關資訊外，更新增「不同危機的應變方式」、「掌握正確訊息方式」等篇章。","options":[],"answer":"臺灣全民安全指引手冊","explain":""},{"type":"填充","code":"00131","page":"P.44","source":"課本課文題目","question":"29. （　　）意味「美中實力均衡」的詞彙，在許多國家中的接受度極低，因為擔心美中合作可能無視自身利益。","options":[],"answer":"G2","explain":""},{"type":"填充","code":"00132","page":"P.45","source":"課本課文題目","question":"30. 2023年（　　）在中共第18屆「三中全會」中被確立為中國大陸的國家戰略，成為新任領導人雄心勃勃的（　　）戰略之核心支柱。","options":[],"answer":"一帶一路；大國外交","explain":""},{"type":"填充","code":"00133","page":"P.46","source":"課本課文題目","question":"31. （　　）向中國大陸貸款，開發興建位於東南部的「漢班托塔港」，以拓展經濟。但因虧損連連，最終以11億美元租借給中國大陸海外港口控股公司。","options":[],"answer":"斯里蘭卡","explain":""},{"type":"填充","code":"00134","page":"P.47","source":"課本課文題目","question":"32. 美國總統（　　）第一次上任後，國家安全戰略以「自由開放的（　　）區域」為重要概念，並建構區域安全網。","options":[],"answer":"川普；印太","explain":""},{"type":"填充","code":"00157","page":"P.60","source":"課本課文題目","question":"33. 臺海兩岸已分治多年，但中共政權於國際間仍以（　　）加以限縮我國國際發展與交流空間。","options":[],"answer":"一個中國","explain":""},{"type":"填充","code":"00158","page":"P.64","source":"課本課文題目","question":"34. 目前中國人民解放軍分為「陸軍、海軍、空軍、（　　）」四大軍種。","options":[],"answer":"火箭軍","explain":""},{"type":"填充","code":"00159","page":"P.65","source":"課本課文題目","question":"35. 近年中共同步透過（　　）途徑，結合混合式威脅手段，試圖動搖我社會安定，甚至為區域帶來緊張情勢。","options":[],"answer":"和、戰模糊","explain":""},{"type":"填充","code":"00160","page":"P.65","source":"課本課文題目","question":"36. （　　）常見手法，是藉社群媒體推送特定議題，利用演算法製造資訊泡泡，長期影響民眾情緒與價值判斷。","options":[],"answer":"認知作戰","explain":""},{"type":"填充","code":"00171","page":"P.71","source":"課本課文題目","question":"37. （　　）與（　　）之間海域形成的有利航道，是通向遠洋的便捷路徑，為美國防守共軍勢力向東擴展的最重要防線。","options":[],"answer":"第一島鏈；第二島鏈","explain":""},{"type":"填充","code":"00189","page":"P.74","source":"課本課文題目","question":"38. 海洋權利是基於締約《聯合國海洋法公約》對於國家沿海延伸海域，賦予領土主權性質的權利，例如領海、鄰接區、（　　）及海床資源歸屬等的主權主張。","options":[],"answer":"專屬經濟海域","explain":""},{"type":"填充","code":"00190","page":"P.76","source":"課本課文題目","question":"39. 根據《臺菲有關促進漁業事務執法合作協定》，臺菲雙方逮捕對方涉嫌盜漁船隻的（　　）小時前，應先通報彼此漁業局、海巡署與駐外單位。","options":[],"answer":"1","explain":""},{"type":"填充","code":"00191","page":"P.76","source":"課本課文題目","question":"40. 關於臺菲海域爭議問題，菲國一向堅持其鄰接區內執法議題，我國則堅定表達該海域為我國專屬經濟海域，這是依照（　　）締約海洋權利主張。","options":[],"answer":"聯合國海洋法公約","explain":""},{"type":"填充","code":"00192","page":"P.79","source":"課本課文題目","question":"41. 在臺灣海峽海域有關資源保育的議題上，由於（　　）因素，主要爭議多來自於中國大陸船舶的越界非法行為。","options":[],"answer":"地緣","explain":""},{"type":"填充","code":"00207","page":"P.85","source":"課本課文題目","question":"42. 當前全球各國正面臨諸如跨國傳染病、環境災害及恐怖主義等（　　）問題對國家治理造成危害的考驗，國際間的互助合作，成為人類度過危機難關頭的重要關鍵。","options":[],"answer":"非傳統安全","explain":""},{"type":"填充","code":"00208","page":"P.86","source":"課本課文題目","question":"43. 俄烏戰爭爆發至今已進入拉鋸戰，除了主角俄羅斯與烏克蘭外，（　　）也是關鍵角色之一。","options":[],"answer":"北大西洋公約組織","explain":""},{"type":"填充","code":"00220","page":"P.90","source":"課本課文題目","question":"44. 「和平四大支柱」與（　　）的理念密切相關且相輔相成。","options":[],"answer":"全民國防","explain":""},{"type":"填充","code":"00221","page":"P.92","source":"課本課文題目","question":"45. （　　）主要是指避開對方相對優勢，採取己方相對優勢以因應敵人所遂行的作戰。","options":[],"answer":"不對稱作戰","explain":""},{"type":"填充","code":"00222","page":"P.92","source":"課本課文題目","question":"46. 現階段我國國防戰略目標，前瞻現代高科技戰爭型態與國防任務需要，以（　　）進行組織調整與制度精進，持續提升國防組織效能。","options":[],"answer":"減法思維","explain":""},{"type":"填充","code":"00223","page":"P.93","source":"課本課文題目","question":"47. 面對天災、疫病等（　　）威脅，國軍依政府指示投入救援，扮演馳援救助及穩定民心的關鍵角色","options":[],"answer":"非傳統安全","explain":""},{"type":"填充","code":"00224","page":"P.96","source":"課本課文題目","question":"48. 因應中共多樣化灰色地帶襲擾行動，國軍秉持「（　　）不求戰，應戰（　　）」立場，積極整合、強化各類雷達、衛星、預警機、無人機、海上艦艇等情蒐、預警系統，精進聯合情監偵能力與應變機制。","options":[],"answer":"備戰；不避戰","explain":""},{"type":"填充","code":"00297","page":"P.130","source":"課本課文題目","question":"49. 國艦國造是政府與民間業者通力合作下的成果，其中新型兩棲船塢運輸艦命名為（　　），而高效能艦艇後續艦則命名為（　　）。","options":[],"answer":"玉山軍艦；塔江軍艦","explain":""},{"type":"填充","code":"00298","page":"P.131","source":"課本課文題目","question":"50. （　　）為中華民國海軍沱江級巡邏艦二號艦，是海軍首艘具備防空能力的小型艦。","options":[],"answer":"塔江艦","explain":""},{"type":"填充","code":"00299","page":"P.133","source":"課本課文題目","question":"51. 將（　　），可降低國內對國外資安產品的依賴度，提升國內軍民通用資通安全產品自主率。","options":[],"answer":"國防資安國產化","explain":""},{"type":"問答","code":"00250","page":"P.102","source":"課本課文題目","question":"1. 請寫出役男於1年義務役服役期間，除了入伍訓練外，還可接受哪些訓練並可結合專長分發到各部隊，將來能無縫接軌職場？請列舉三項。","options":[],"answer":"(1)駐地訓練。(2)專精訓練。(3)基地訓練。(4)聯合演訓訓練。","explain":""},{"type":"問答","code":"00251","page":"P.102","source":"課本課文題目","question":"2. 依據《兵役法》第33條規定，役男體位區分為哪三種體位？","options":[],"answer":"(1)常備役體位。(2)替代役體位。(3)免役體位。","explain":""},{"type":"問答","code":"00010","page":"P.8","source":"課本課文題目","question":"3. 根據1933年簽署的《蒙特維多國家權利義務公約》，在國際法上，「國家」必須滿足哪四項條件？","options":[],"answer":"(1)人民。(2)領土。(3)政府。(4)主權。","explain":""},{"type":"問答","code":"00034","page":"P.11","source":"課本課文題目","question":"3. 所謂的國家安全是獲致充分的安全保障，那麼安全保障的內涵包含哪四項？","options":[],"answer":"(1)人民生活不受外力干涉與生存不受威脅。(2)領土完整不受他國侵犯。(3)政府功能獨立且正常運作。(4)主權完整。","explain":""},{"type":"問答","code":"00035","page":"P.13","source":"課本課文題目","question":"4. 請寫出三種傳統安全威脅的手段類型。","options":[],"answer":"(1)政治斡旋。(2)外交行為。(3)戰爭、軍事行動。","explain":""},{"type":"問答","code":"00289","page":"P.109～123","source":"課本課文題目","question":"5. 請列舉三項我國海軍具有匿蹤設計的船艦。","options":[],"answer":"(1)沱江級巡邏艦。(2)康定級飛彈巡防艦。(3)光華六號飛彈快艇。","explain":""},{"type":"問答","code":"00290","page":"P.113～117","source":"課本課文題目","question":"6. 請列舉五項配置於我國空軍的國防自製武器裝備。","options":[],"answer":"(1)AT-3自強號高級教練機。(2)IDF經國號戰鬥機。(3)T-BE5A高級教練機。(4)劍翔反輻射無人機。(5)騰雲無人機。(6)銳鳶無人機。(7)紅雀二型無人機。(8)魔羯旋翼型無人機。(9)巡飛彈無人機。(10)天弓三型飛彈。(11)天劍二型飛彈。(12)萬劍機場聯合遙攻武器。","explain":""},{"type":"問答","code":"00300","page":"P.128","source":"課本課文題目","question":"7. 我國積極發展「五大信賴產業」，成為我國未來布局全球的重點產業。請問五大信賴產業的戰略目的包含哪三項？","options":[],"answer":"(1)成為全球民主科技陣營不可或缺並受信賴的夥伴。(2)透過創新驅動，帶動百工百業發展及創造高薪就業。(3)強化國家安全與韌性。","explain":""},{"type":"問答","code":"00054","page":"P.23","source":"課本課文題目","question":"8. 請問全民國防的功能有哪三項？","options":[],"answer":"(1)凝聚全民向心力。(2)整合全民總力。(3)鞏固全民心防。","explain":""},{"type":"問答","code":"00055","page":"P.25","source":"課本課文題目","question":"9. 中共當前對臺進行的三戰作為是指哪三項操作手法？","options":[],"answer":"(1)輿論戰。(2)心理戰。(3)法律戰。","explain":""},{"type":"問答","code":"00071","page":"P.28～29","source":"課本課文題目","question":"10. 在我國的全民國防教育作為中，其相關活動包含哪些面向？請列舉四項。","options":[],"answer":"(1)營隊方面。(2)教育參訪方面。(3)校園活動方面。(4)防救災方面。(5)人才培育方面。(6)經常性教育方面。","explain":""},{"type":"問答","code":"00072","page":"P.29","source":"課本課文題目","question":"11. 在全民國防在職巡迴教育中，以講座、研習或工作坊的方式進行。請問其相關內涵主要包含哪五項國防教育？","options":[],"answer":"(1)國際情勢。(2)國防政策。(3)全民國防。(4)防衛動員。(5)國防科技。","explain":""},{"type":"問答","code":"00094","page":"P.30","source":"課本課文題目","question":"12. 以色列能一再擊潰強敵而立足中東，其主要是依靠哪兩項保國之道？","options":[],"answer":"(1)全民高度的憂患意識。(2)高效率的動員機制。","explain":""},{"type":"問答","code":"00095","page":"P.32","source":"課本課文題目","question":"13. 瑞士1969年出版的第一本《民防手冊》，免費分發給瑞士家庭，其目的在於？請概述之。","options":[],"answer":"(1)作為瑞士民眾在國家災難（包括核戰爭）期間如何行事和做好準備的指南。(2)灌輸愛國主義精神，抵制一切外國和危險的事物（在當時主要是指共產主義）。","explain":""},{"type":"問答","code":"00096","page":"P.34","source":"課本課文題目","question":"14. 新加坡與哪四個國家組成五國聯防，透過聯防自保，以集體的力量威嚇潛在的敵人？","options":[],"answer":"(1)馬來西亞。(2)英國。(3)澳大利亞。(4)紐西蘭。","explain":""},{"type":"問答","code":"00107","page":"P.38～39","source":"課本課文題目","question":"15. 全民國防理念的實踐會因歷史淵源、政治形態、風俗國情、地理環境與資源多寡等關係而存在差異。請問我國的全民國防實踐作為有哪四項？","options":[],"answer":"(1)鞏固核心精神，善用科技能量。(2)常保憂患意識，有備即能無患。(3)發揮地緣價值，堅定多元發展。(4)優化整體環境，戮力全民共好。","explain":""},{"type":"問答","code":"00143","page":"P.46","source":"課本課文題目","question":"16. 在「一帶一路」合作中，不少發展中國家面臨對中國大陸的債務償付危機，最終只能要求進行債務重組談判。請問這些合作國家陷入債務危機的四大因素為何？","options":[],"answer":"(1)在新冠肺炎疫情之後，國際經濟轉差。(2)在積欠中國大陸的外債中，以商業性援助規模較大，且利率更高。(3)面臨美國聯邦準備理事會大幅加息，使得融資成本高漲。(4)自身的財政管理制度欠缺。","explain":""},{"type":"問答","code":"00144","page":"P.50","source":"課本課文題目","question":"17. 俄烏戰爭對歐洲及全球安全情勢造成重大影響，其中哪三個國家為了降低西方國家不同程度的制裁，而尋求更緊密的戰略合作關係？","options":[],"answer":"(1)中國大陸。(2)俄羅斯。(3)北韓。","explain":""},{"type":"問答","code":"00162","page":"P.61～63","source":"課本課文題目","question":"18. 請寫出共軍現階段軍事發展概況，其對臺主要作戰能力包含哪些面向？","options":[],"answer":"(1)情報監偵。(2)聯合封鎖。(3)聯合火力打擊。(4)聯合登陸作戰。(5)應對外軍干預。(6)戰略支援能力。","explain":""},{"type":"問答","code":"00163","page":"P.64","source":"課本課文題目","question":"19. 目前中國人民解放軍分為哪四大獨立兵種？","options":[],"answer":"(1)軍事航天部隊。(2)網絡空間部隊。(3)信息支援部隊。(4)聯勤保障部隊。","explain":""},{"type":"問答","code":"00164","page":"P.65～66","source":"課本課文題目","question":"20. 近年中共透過混合式威脅手段，試圖動搖我社會安定，甚至為區域帶來緊張情勢。混合式威脅手段包含哪些內涵？請列舉四項。","options":[],"answer":"(1)臺海周邊潛藏威脅。(2)三戰複合式威脅。(3)認知作戰暨敘事戰。(4)網路攻擊。(5)經濟脅迫。(6)情報滲透。","explain":""},{"type":"問答","code":"00172","page":"P.70～71","source":"課本課文題目","question":"21. 我國的軍事地緣價值主要包含哪兩項？","options":[],"answer":"(1)第一島鏈之關鍵位置。(2)海空航線要道的交會點。","explain":""},{"type":"問答","code":"00173","page":"P.71","source":"課本課文題目","question":"22. 在臺美21世紀貿易倡議首批協定中，簽署議題包含哪五項？","options":[],"answer":"(1)貿易便捷化。(2)良好法制作業。(3)中小企業。(4)反貪腐。(5)服務業國內規章。","explain":""},{"type":"問答","code":"00196","page":"P.77","source":"課本課文題目","question":"23. 南海主權爭議問題涉入國家眾多，請問主張聲索的國家包含哪些？","options":[],"answer":"(1)中國大陸。(2)臺灣。(3)越南聲。(4)菲律賓。(5)馬來西亞。(6)汶萊。(7)印尼。","explain":""},{"type":"問答","code":"00209","page":"P.82～85","source":"課本課文題目","question":"24. 請寫出當前我國的國家安全政策包含哪五個方向？","options":[],"answer":"(1)守護民主自由價值。(2)確保臺海周邊穩定。(3)拓展國防軍事交流。(4)增進資安聯防能量。(5)推動非傳統安全合作。","explain":""},{"type":"問答","code":"00226","page":"P.91","source":"課本課文題目","question":"25. 請寫出現階段我國國防基本理念。","options":[],"answer":"(1)維護區域和平，捍衛國家主權。(2)發展應變戰力，肆應現代戰爭。(3)建立全民總力，構築社會韌性。(4)確保戰略自主，應對區域威脅。","explain":""},{"type":"問答","code":"00227","page":"P.92～93","source":"課本課文題目","question":"26. 請寫出現階段我國國防戰略目標。","options":[],"answer":"(1)精進國防力量，強韌整體防衛。(2)革新國防事務，強化組織效能。(3)推動國防自主，創造雙贏效益。(4)策應災防應變，守護人民福祉。(5)緊密戰略合作，共維區域和平。","explain":""}];
+var byCode = {};
+QUESTIONS.forEach(function(q){ byCode[q.code] = q;});
+
+var LS_KEY = "guofang-quiz-wrong-v1";
+function loadWrong(){
+try { return JSON.parse(localStorage.getItem(LS_KEY) || "{}") || {};}
+catch(e){ return {};}
+}
+function saveWrong(w){
+try { localStorage.setItem(LS_KEY, JSON.stringify(w));} catch(e){}
+}
+function recordWrong(q, your){
+var w = loadWrong();
+var prev = w[q.code] || {times:0};
+w[q.code] = {your: your, times: (prev.times||0)+1, at: Date.now()};
+saveWrong(w);
+}
+function clearWrongCode(code){
+var w = loadWrong();
+if (w[code]) { delete w[code]; saveWrong(w);}
+}
+
+function esc(s){
+return String(s == null? "": s)
+.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+.replace(/"/g,"&quot;");
+}
+function shuffle(a){
+a = a.slice();
+for (var i=a.length-1;i>0;i--){
+var j = Math.floor(Math.random()*(i+1));
+var t=a[i]; a[i]=a[j]; a[j]=t;
+}
+return a;
+}
+function correctAnswerText(q){
+if (q.type === "選擇"){
+var opt = (q.options||[]).filter(function(o){
+return o.replace(/^\s*/,"").charAt(0) === q.answer;
+})[0];
+return opt? opt: q.answer;
+}
+return q.answer;
+}
+function normalize(s){
+return String(s||"")
+.replace(/[！-～]/g, function(c){ return String.fromCharCode(c.charCodeAt(0)-0xFEE0);})
+.replace(/臺/g,"台")
+.toLowerCase()
+.replace(/[\s，。、；：？！·・「」『』（）()\[\]《》〈〉"'“”‘’.,;:!?\-—_/\\|]/g,"");
+}
+
+/* ---------- 設定畫面 ---------- */
+var TYPES = ["全部","是非","選擇","填充","問答"];
+var COUNTS = [10,20,30,"全部"];
+var selType = "全部", selCount = 20;
+
+function poolFor(type){
+return type === "全部"? QUESTIONS: QUESTIONS.filter(function(q){ return q.type===type;});
+}
+function renderSeg(el, items, selected, labelFn, onPick){
+el.innerHTML = "";
+items.forEach(function(it){
+var b = document.createElement("button");
+b.type = "button";
+b.innerHTML = labelFn(it);
+b.setAttribute("aria-pressed", it===selected? "true":"false");
+b.onclick = function(){ onPick(it);};
+el.appendChild(b);
+});
+}
+function renderSetup(){
+renderSeg(document.getElementById("typeSeg"), TYPES, selType, function(t){
+return esc(t) + "<small>" + poolFor(t).length + "題</small>";
+}, function(t){ selType=t; renderSetup();});
+renderSeg(document.getElementById("countSeg"), COUNTS, selCount, function(c){
+return c==="全部"? "全部": c + " 題";
+}, function(c){ selCount=c; renderSetup();});
+renderHistory();
+}
+function wrongItemHTML(q, your){
+var h = '<div class="wrongitem">';
+h += '<div><span class="tag">'+esc(q.type)+'</span><span class="meta">'+esc(q.source)+'・'+esc(q.page)+'・題號 '+esc(q.code)+'</span></div>';
+h += '<div class="q">'+esc(q.question)+'</div>';
+if (q.type==="選擇" && q.options && q.options.length){
+h += '<div class="meta">'+ q.options.map(esc).join("　") +'</div>';
+}
+if (your) h += '<div class="ansline">你的答案：<span class="mine">'+esc(your)+'</span></div>';
+h += '<div class="ansline">正確答案：<span class="right">'+esc(correctAnswerText(q))+'</span></div>';
+if (q.explain) h += '<div class="explain">解析：'+esc(q.explain)+'</div>';
+h += '</div>';
+return h;
+}
+function renderHistory(){
+var w = loadWrong();
+var codes = Object.keys(w).filter(function(c){ return byCode[c];});
+var card = document.getElementById("historyCard");
+if (!codes.length){ card.hidden = true; return;}
+card.hidden = false;
+document.getElementById("historyCount").textContent = codes.length + " 題";
+codes.sort(function(a,b){ return (w[b].at||0)-(w[a].at||0);});
+document.getElementById("historyList").innerHTML = codes.map(function(c){
+return wrongItemHTML(byCode[c], w[c].your);
+}).join("");
+document.getElementById("practiceWrongBtn").textContent = "只練錯題（" + codes.length + " 題）";
+}
+
+/* ---------- 測驗流程 ---------- */
+var session = null; // {list, idx, correct, wrongs:[{q,your}], answered, mode}
+function show(view){
+["setup","quiz","result"].forEach(function(v){
+document.getElementById("view-"+v).hidden = (v!==view);
+});
+window.scrollTo(0,0);
+}
+function startQuiz(list, mode){
+session = {list: shuffle(list), idx:0, correct:0, wrongs:[], answered:false, mode:mode};
+show("quiz");
+renderQuestion();
+}
+function startFromSettings(){
+var pool = poolFor(selType);
+var n = selCount==="全部"? pool.length: Math.min(selCount, pool.length);
+startQuiz(shuffle(pool).slice(0,n), "normal");
+}
+function startWrongPractice(){
+var w = loadWrong();
+var list = Object.keys(w).map(function(c){ return byCode[c];}).filter(Boolean);
+if (!list.length) return;
+startQuiz(list, "wrong");
+}
+
+function renderQuestion(){
+var q = session.list[session.idx];
+session.answered = false;
+document.getElementById("posText").textContent =
+"第 " + (session.idx+1) + " / " + session.list.length + " 題";
+document.getElementById("typeTag").textContent = q.type + "題";
+document.getElementById("scoreText").textContent = session.correct;
+document.getElementById("barFill").style.width =
+Math.round(session.idx / session.list.length * 100) + "%";
+document.getElementById("qMeta").textContent = q.source + "・" + q.page + "・題號 " + q.code;
+document.getElementById("qText").textContent = q.question;
+var fb = document.getElementById("feedback");
+fb.className = "feedback"; fb.innerHTML = "";
+document.getElementById("nextBtn").className = "nextbtn";
+
+var area = document.getElementById("answerArea");
+area.innerHTML = "";
+
+if (q.type === "是非"){
+var tf = document.createElement("div"); tf.className = "tf";
+[["○","正確"],["╳","錯誤"]].forEach(function(pair){
+var b = document.createElement("button");
+b.type="button";
+b.innerHTML = '<span class="sym">'+pair[0]+'</span>'+pair[1];
+b.onclick = function(){
+if (session.answered) return;
+var ok = (pair[0] === q.answer);
+Array.prototype.forEach.call(tf.children, function(btn, i){
+btn.disabled = true;
+var sym = i===0? "○": "╳";
+if (sym === q.answer) btn.classList.add("pick-good");
+else if (btn === b) btn.classList.add("pick-bad");
+});
+finishAnswer(q, ok, pair[0]);
+};
+tf.appendChild(b);
+});
+area.appendChild(tf);
+}
+else if (q.type === "選擇"){
+var opts = document.createElement("div"); opts.className = "opts";
+(q.options||[]).forEach(function(opt){
+var letter = opt.replace(/^\s*/,"").charAt(0);
+var text = opt.replace(/^\s*[A-D][.、．]\s*/,"");
+var b = document.createElement("button");
+b.type="button";
+b.innerHTML = '<span class="letter">'+esc(letter)+'.</span>'+esc(text);
+b.onclick = function(){
+if (session.answered) return;
+var ok = (letter === q.answer);
+Array.prototype.forEach.call(opts.children, function(btn, i){
+btn.disabled = true;
+var l = (q.options[i]||"").replace(/^\s*/,"").charAt(0);
+if (l === q.answer) btn.classList.add("pick-good");
+else if (btn === b) btn.classList.add("pick-bad");
+});
+finishAnswer(q, ok, opt);
+};
+opts.appendChild(b);
+});
+area.appendChild(opts);
+}
+else if (q.type === "填充"){
+var row = document.createElement("div"); row.className = "fillrow";
+var input = document.createElement("input");
+input.type = "text"; input.placeholder = "輸入答案";
+input.setAttribute("autocomplete","off");
+input.setAttribute("aria-label","填充答案");
+var btn = document.createElement("button");
+btn.type="button"; btn.textContent = "送出答案";
+function submit(){
+if (session.answered) return;
+var val = input.value.trim();
+if (!val){ input.focus(); return;}
+input.disabled = true; btn.disabled = true;
+var ok = normalize(val) === normalize(q.answer);
+input.style.borderColor = ok? "var(--good)": "var(--bad)";
+finishAnswer(q, ok, val);
+}
+btn.onclick = submit;
+input.addEventListener("keydown", function(e){
+if (e.key === "Enter"){ e.preventDefault(); submit();}
+});
+row.appendChild(input); row.appendChild(btn);
+area.appendChild(row);
+var hint = document.createElement("div"); hint.className="hint";
+hint.textContent = "有多個空格時依序填寫，可用頓號或分號分隔；比對時忽略空白與標點。";
+area.appendChild(hint);
+setTimeout(function(){ input.focus();}, 50);
+}
+else if (q.type === "問答"){
+var ta = document.createElement("textarea");
+ta.placeholder = "先自己想一想，也可以把答案寫在這裡（可留空）";
+ta.setAttribute("aria-label","你的答案");
+area.appendChild(ta);
+var reveal = document.createElement("button");
+reveal.type="button"; reveal.className="primary";
+reveal.style.marginTop="14px";
+reveal.textContent = "顯示參考答案";
+reveal.onclick = function(){
+reveal.disabled = true; ta.disabled = true;
+var fb2 = document.getElementById("feedback");
+fb2.className = "feedback show";
+fb2.style.background = "var(--panel2)";
+fb2.innerHTML =
+'<div class="right-ans">參考答案：<b>'+esc(q.answer)+'</b></div>' +
+(q.explain? '<div class="explain">解析：'+esc(q.explain)+'</div>': "") +
+'<div class="meta" style="margin-top:6px">出處：'+esc(q.source)+'・'+esc(q.page)+'</div>' +
+'<div style="margin-top:10px;font-weight:700">你答對了嗎？自己評分：</div>';
+var sg = document.createElement("div"); sg.className="selfgrade";
+var yes = document.createElement("button");
+yes.type="button"; yes.className="yes"; yes.textContent="✓ 我答對了";
+var no = document.createElement("button");
+no.type="button"; no.className="no"; no.textContent="✗ 我答錯了";
+yes.onclick = function(){ sg.remove(); finishAnswer(q, true, ta.value.trim()||"（自評答對）", true);};
+no.onclick = function(){ sg.remove(); finishAnswer(q, false, ta.value.trim()||"（自評答錯）", true);};
+sg.appendChild(yes); sg.appendChild(no);
+fb2.appendChild(sg);
+};
+area.appendChild(reveal);
+}
+}
+
+function finishAnswer(q, ok, your, answerAlreadyShown){
+session.answered = true;
+if (ok){ session.correct++; clearWrongCode(q.code);}
+else { session.wrongs.push({q:q, your:your}); recordWrong(q, your);}
+document.getElementById("scoreText").textContent = session.correct;
+document.getElementById("barFill").style.width =
+Math.round((session.idx+1) / session.list.length * 100) + "%";
+
+var fb = document.getElementById("feedback");
+fb.className = "feedback show " + (ok? "good": "bad");
+fb.style.background = "";
+var h = '<div class="verdict">' + (ok? "✓ 答對了": "✗ 答錯了") + '</div>';
+if (!answerAlreadyShown){
+h += '<div class="right-ans">正確答案：<b>'+esc(correctAnswerText(q))+'</b></div>';
+if (q.explain) h += '<div class="explain">解析：'+esc(q.explain)+'</div>';
+h += '<div class="meta" style="margin-top:6px">出處：'+esc(q.source)+'・'+esc(q.page)+'・題號 '+esc(q.code)+'</div>';
+} else {
+h += '<div class="right-ans">參考答案：<b>'+esc(q.answer)+'</b></div>';
+if (q.explain) h += '<div class="explain">解析：'+esc(q.explain)+'</div>';
+}
+fb.innerHTML = h;
+
+var next = document.getElementById("nextBtn");
+next.textContent = session.idx+1 >= session.list.length? "看結果": "下一題";
+next.className = "nextbtn show";
+next.focus();
+}
+
+function showResult(){
+var total = session.list.length;
+var rate = total? Math.round(session.correct/total*100): 0;
+document.getElementById("finalScore").textContent = rate;
+document.getElementById("finalRate").innerHTML =
+"答對 <b>" + session.correct + " / " + total + "</b> 題，答對率 <b>" + rate + "%</b>";
+var wrongs = session.wrongs;
+document.getElementById("retryWrongBtn").hidden =!wrongs.length;
+document.getElementById("retryWrongBtn").textContent =
+"只練錯題（" + wrongs.length + " 題）";
+var card = document.getElementById("resultWrongCard");
+if (!wrongs.length){
+card.innerHTML = '<div class="perfect">全部答對，沒有錯題！</div>';
+} else {
+card.innerHTML =
+'<h2>錯題清單 <span class="tag">'+wrongs.length+' 題</span></h2>' +
+'<p class="sub">已存入歷史錯題，下次開啟可繼續重練；重練答對後自動移出。</p>' +
+wrongs.map(function(w){ return wrongItemHTML(w.q, w.your);}).join("");
+}
+show("result");
+}
+
+/* ---------- 事件 ---------- */
+document.getElementById("startBtn").onclick = startFromSettings;
+document.getElementById("practiceWrongBtn").onclick = startWrongPractice;
+document.getElementById("retryWrongBtn").onclick = function(){
+var list = session.wrongs.map(function(w){ return w.q;});
+if (list.length) startQuiz(list, "wrong");
+};
+document.getElementById("againBtn").onclick = function(){
+if (session.mode === "wrong") startWrongPractice();
+else startFromSettings();
+if (session.mode === "wrong" &&!Object.keys(loadWrong()).length) { renderSetup(); show("setup");}
+};
+document.getElementById("homeBtn").onclick = function(){ renderSetup(); show("setup");};
+document.getElementById("quitBtn").onclick = function(){ renderSetup(); show("setup");};
+document.getElementById("nextBtn").onclick = function(){
+if (session.idx+1 >= session.list.length) showResult();
+else { session.idx++; renderQuestion(); window.scrollTo(0,0);}
+};
+document.getElementById("clearWrongBtn").onclick = function(){
+document.getElementById("clearConfirm").hidden = false;
+};
+document.getElementById("clearNoBtn").onclick = function(){
+document.getElementById("clearConfirm").hidden = true;
+};
+document.getElementById("clearYesBtn").onclick = function(){
+saveWrong({});
+document.getElementById("clearConfirm").hidden = true;
+renderHistory();
+};
+
+renderSetup();
+</script>
+</body>
+</html>
